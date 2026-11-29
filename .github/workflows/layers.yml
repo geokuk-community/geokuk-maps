@@ -409,6 +409,7 @@ jobs:
           # requirements.txt is a complete pinned list, so dependencies are not resolved again (--no-deps).
           # pyhgtmap needs PyDrive2 (imported, not used here), which caps cryptography<44 and would keep cryptography on an old release.
           "$HOME/venv/bin/pip" install -q --no-deps -r scripts/requirements.txt
+          scripts/pip-check.sh "$HOME/venv/bin/pip"
           echo "$HOME/venv/bin" >> "$GITHUB_PATH"
       - id: art
         run: |
@@ -503,6 +504,7 @@ jobs:
           # requirements.txt is a complete pinned list, so dependencies are not resolved again (--no-deps).
           # pyhgtmap needs PyDrive2 (imported, not used here), which caps cryptography<44 and would keep cryptography on an old release.
           "$HOME/venv/bin/pip" install -q --no-deps -r scripts/requirements.txt
+          scripts/pip-check.sh "$HOME/venv/bin/pip"
           echo "$HOME/venv/bin" >> "$GITHUB_PATH"
           scripts/install-tools.sh
       - name: Region border
