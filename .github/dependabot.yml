@@ -7,12 +7,19 @@ updates:
     groups:
       python-dependencies:
         patterns: ["*"]
-    # pyhgtmap (contour lines) does not work with the next major versions of these packages.
+    # pyhgtmap (contour lines) does not work with the next major versions of these packages. On Python 3.12 it needs nptyping, which
+    # caps numpy below 2, so scipy 1.18 and contourpy 1.4 (both need numpy 2) stay out too; scripts/pip-check.sh would fail on them.
+    # These two rules also block security updates of scipy and contourpy: such an alert has to be handled by hand, since the fixed
+    # release would need numpy 2 and so a change of pyhgtmap/nptyping (or Python 3.13, where pyhgtmap takes np2typing instead).
     ignore:
       - dependency-name: numpy
         update-types: ["version-update:semver-major"]
       - dependency-name: scipy
         update-types: ["version-update:semver-major"]
+      - dependency-name: scipy
+        versions: [">=1.18"]
+      - dependency-name: contourpy
+        versions: [">=1.4"]
       - dependency-name: python-dateutil
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
