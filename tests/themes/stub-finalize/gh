@@ -3,6 +3,12 @@
 # blob-<asset id> (the content of an asset); "gh attestation verify" succeeds; PATCH of a release is written to $STATE/patched.
 import json, os, sys
 st = os.environ['STATE']
+
+
+def read(name, mode='r'):
+    with open(os.path.join(st, name), mode) as f:
+        return f.read()
+
 args = sys.argv[1:]
 if args[:2] == ['attestation', 'verify']:
     sys.exit(0)
@@ -20,12 +26,13 @@ while i < len(args):
 parts = path.split('?')[0].split('/')  # repos/o/r/releases[/...]
 rest = parts[4:]
 if method == 'PATCH':
-    open(os.path.join(st, 'patched'), 'w').write(rest[0] + '\n')
+    with open(os.path.join(st, 'patched'), 'w') as f:
+        f.write(rest[0] + '\n')
 elif not rest:
-    sys.stdout.write(open(os.path.join(st, 'releases.json')).read())
+    sys.stdout.write(read('releases.json'))
 elif rest[0] == 'assets':
-    sys.stdout.buffer.write(open(os.path.join(st, 'blob-' + rest[1]), 'rb').read())
+    sys.stdout.buffer.write(read('blob-' + rest[1], 'rb'))
 elif len(rest) == 2 and rest[1] == 'assets':
-    sys.stdout.write(open(os.path.join(st, 'assets-%s.json' % rest[0])).read())
+    sys.stdout.write(read('assets-%s.json' % rest[0]))
 else:
     sys.exit('stub gh: unexpected ' + path)

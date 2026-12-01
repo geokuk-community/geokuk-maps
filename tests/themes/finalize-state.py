@@ -9,10 +9,27 @@ Releases: 1 layers-2026-12 (draft), 2 layers-2026-11, 3 layers-2026-10f, 4 layer
 (published, a test tag that must never be taken as the previous release: its layers.json has a layer that no other release has)."""
 import hashlib, json, os, struct, sys
 
+
+
+def read_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def write_json(data, path):
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+
+
+def write_bytes(path, data):
+    with open(path, 'wb') as f:
+        f.write(data)
+
+
 state, draft_path, themes, previous_path, tags_path = sys.argv[1:6]
 os.makedirs(state, exist_ok=True)
-draft = json.load(open(draft_path, encoding='utf-8'))
-previous = json.load(open(previous_path, encoding='utf-8'))
+draft = read_json(draft_path)
+previous = read_json(previous_path)
 split = json.loads(json.dumps(previous))
 split['layers'].append(dict(split['layers'][0], id='tourist/europe/only-in-split'))
 releases = [(1, 'layers-2026-12', True), (2, 'layers-2026-11', False), (3, 'layers-2026-10f', False), (4, 'layers-2026-10e', False),
@@ -26,7 +43,7 @@ def add(tag, name, data=None, size=None, sha=None):
     aid = next_id[0]
     next_id[0] += 1
     if data is not None:
-        open(os.path.join(state, 'blob-%d' % aid), 'wb').write(data)
+        write_bytes(os.path.join(state, 'blob-%d' % aid), data)
         size, sha = len(data), hashlib.sha256(data).hexdigest()
     a = {'id': aid, 'name': name, 'state': 'uploaded', 'size': size if size is not None else 1}
     if sha:
@@ -35,7 +52,8 @@ def add(tag, name, data=None, size=None, sha=None):
 
 
 def blob(path):
-    return open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        return f.read()
 
 
 add('layers-2026-12', 'layers.json', json.dumps(draft).encode())
@@ -60,9 +78,9 @@ for entry in draft['layers'] + draft.get('themes', []):
     if poly and tuple(poly.split('/')) not in seen:
         seen.add(tuple(poly.split('/')))
         add(*poly.split('/'))
-json.dump([{'id': rid, 'tag_name': tag, 'draft': d} for rid, tag, d in releases], open(os.path.join(state, 'releases.json'), 'w'))
+write_json([{'id': rid, 'tag_name': tag, 'draft': d} for rid, tag, d in releases], os.path.join(state, 'releases.json'))
 for rid, items in assets.items():
-    json.dump(items, open(os.path.join(state, 'assets-%d.json' % rid), 'w'))
+    write_json(items, os.path.join(state, 'assets-%d.json' % rid))
 
 
 def string(s):
@@ -71,9 +89,10 @@ def string(s):
 
 
 poi, way = [], []
-for line in open(tags_path, encoding='utf-8'):
-    kind, _, kv = line.strip().partition(' ')
-    (poi if kind == 'poi' else way).append(kv)
+with open(tags_path, encoding='utf-8') as f:
+    for line in f:
+        kind, _, kv = line.strip().partition(' ')
+        (poi if kind == 'poi' else way).append(kv)
 header = b'mapsforge binary OSM' + struct.pack('>iiqqiiiih', 0, 3, 0, 0, 0, 0, 0, 0, 256) + string('Mercator') + b'\x00'
 header += struct.pack('>H', len(poi)) + b''.join(string(t) for t in poi) + struct.pack('>H', len(way)) + b''.join(string(t) for t in way)
-open(os.path.join(state, 'header.map'), 'wb').write(header)
+write_bytes(os.path.join(state, 'header.map'), header)
