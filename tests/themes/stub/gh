@@ -27,7 +27,9 @@ elif path.startswith('repos/o/r/releases/assets/'):
     aid = int(path.rsplit('/', 1)[1]); name = names[aid - 100]
     if method == 'DELETE':
         os.remove(os.path.join(A, name)); sys.exit(0)
-    sys.stdout.buffer.write(open(os.path.join(A, name), 'rb').read()); sys.exit(0)
+    with open(os.path.join(A, name), 'rb') as f:
+        sys.stdout.buffer.write(f.read())
+    sys.exit(0)
 else:
     sys.exit('stub: unexpected ' + path)
 data = json.dumps(out)
