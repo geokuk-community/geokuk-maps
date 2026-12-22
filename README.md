@@ -98,6 +98,8 @@ is a release asset only and not in the catalogue. `version` stays 1, and GeoKuk 
 
 ## Workflows and data sources
 
+How to make the monthly release, the inputs of Layers and what to do when a run fails: [docs/maintenance.md](docs/maintenance.md).
+
 Every step runs as a GitHub Actions workflow with its inputs; the scripts in `scripts/` are run by these workflows.
 Workflows that refresh data kept in the repository propose the change as a pull request, never by pushing to `main`.
 Only the Sources check is scheduled (decided by the maintainer); the frequencies of the other workflows are suggestions for after each has been verified by one run.
