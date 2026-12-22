@@ -136,7 +136,8 @@ fi
 
 # 6. Tools that the workflows download (scripts/install-tools.sh, scripts/writer/pom.xml, scripts/requirements.txt).
 check "Osmosis (GitHub)" "https://github.com/openstreetmap/osmosis/releases/download/0.49.2/osmosis-0.49.2.tar"
-check "Maven Central: mapsforge-map-writer" "https://repo1.maven.org/maven2/org/mapsforge/mapsforge-map-writer/0.25.0/mapsforge-map-writer-0.25.0.pom"
+# The host that Maven uses by default.
+check "Maven Central: mapsforge-map-writer" "https://repo.maven.apache.org/maven2/org/mapsforge/mapsforge-map-writer/0.25.0/mapsforge-map-writer-0.25.0.pom"
 check "PyPI: pyhgtmap" "https://pypi.org/pypi/pyhgtmap/4.1/json"
 
 # 7. Our own output: layers.json of the latest release is valid JSON with version 1.
