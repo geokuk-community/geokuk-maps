@@ -1,0 +1,36 @@
+name: Monthly draft
+
+# Once a month starts Layers with publish=draft for all regions (scripts/monthly-draft.sh). Layers checks the draft itself (check-draft);
+# publishing it (publish=finalize) stays manual.
+on:
+  schedule:
+    - cron: "17 2 2 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only check whether a draft would be built, without starting Layers"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-draft
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: ${{ github.repository == 'geokuk-community/geokuk-maps' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start Layers for the draft of this month
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: scripts/monthly-draft.sh
