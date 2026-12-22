@@ -165,6 +165,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # The warning about other draft releases at the start of the run. A job of its own, because drafts are visible only with
+  # contents: write; no other job waits for it.
+  drafts:
+    if: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["draft", "release"]'), inputs.publish) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Warn about other draft releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: scripts/other-drafts.sh
+
   planet:
     needs: plan
     if: ${{ needs.plan.outputs.osm == 'aws' }}
