@@ -3,8 +3,8 @@
   geokuk theme.zip [--tags tags.txt] [--notice]
       The rules of the theme whose tags belong to the layers (a key=value of mapping/tourist.xml or mapping/contours.xml, or a key of
       the family that only the layers have: fmrel*, contour_ext) are checked against the layers.
-      - A tag of the family that the tag mapping does not have (e.g. fmrelbicyclebrown: addfmreltags.pl knows only the colours red,
-        blue, green, yellow, black and white and writes any other as ...default) is a rule that never draws anything: a warning.
+      - A tag of the family that the tag mapping does not have (e.g. fmrelhorsebrown: addfmreltags.pl knows only the colours red,
+        blue, green, yellow, black and white, for bicycle and mtb also brown, orange and purple, and writes any other as ...default) is a rule that never draws anything: a warning.
       - With --tags (lines "poi key=value" / "way key=value" from scripts/map-tags.py over the headers of every tourist and contours .map
         of a release), a tag of the mapping that the theme draws must be in those headers, or the release lacks it: an error. The map
         writer lists only the tags that occur in the data, so the headers of all regions are joined.

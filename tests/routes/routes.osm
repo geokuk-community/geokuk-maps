@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6">
+  <way id="1" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="2" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="3" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="4" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="5" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="6" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="7" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <way id="8" version="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <tag k="highway" v="track"/>
+  </way>
+  <relation id="101" version="1">
+    <member type="way" ref="1" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="bicycle"/>
+    <tag k="colour" v="brown"/>
+  </relation>
+  <relation id="102" version="1">
+    <member type="way" ref="2" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="bicycle"/>
+    <tag k="osmc:symbol" v="orange:white:orange_bar"/>
+  </relation>
+  <relation id="103" version="1">
+    <member type="way" ref="3" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="mtb"/>
+    <tag k="colour" v="purple"/>
+  </relation>
+  <relation id="104" version="1">
+    <member type="way" ref="4" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="mtb"/>
+    <tag k="colour" v="pink"/>
+  </relation>
+  <relation id="105" version="1">
+    <member type="way" ref="5" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="hiking"/>
+    <tag k="colour" v="brown"/>
+  </relation>
+  <relation id="106" version="1">
+    <member type="way" ref="6" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="horse"/>
+    <tag k="colour" v="orange"/>
+  </relation>
+  <relation id="107" version="1">
+    <member type="way" ref="7" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="ski"/>
+    <tag k="colour" v="purple"/>
+  </relation>
+  <relation id="108" version="1">
+    <member type="way" ref="8" role=""/>
+    <tag k="type" v="route"/>
+    <tag k="route" v="bicycle"/>
+    <tag k="colour" v="red"/>
+  </relation>
+</osm>

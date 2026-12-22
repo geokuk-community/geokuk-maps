@@ -7,12 +7,13 @@ SYMBOLY = ['cave', 'edu', 'education', 'interesting_object', 'local', 'major', '
            'ruin', 'shelter', 'spring', 'stripe', 'yes']
 KCT = ['learning', 'alternative', 'horse', 'ski', 'bicycle', 'wheelchair']
 BARVY = ['red', 'blue', 'green', 'yellow', 'black', 'white', 'default']
+BARVY_KOL = ['brown', 'orange', 'purple']  # @cycleColours of addfmreltags.pl
 KLICE = []
 for sit in ('', 'local', 'unknown'):
     KLICE += ['fmrelhiking%s%s' % (sit, b) for b in BARVY]
 KLICE += ['fmrelhiking%s' % b for b in BARVY]
 for typ in ('bicycle', 'mtb', 'horse', 'ski'):
-    KLICE += ['fmrel%s%s' % (typ, b) for b in BARVY]
+    KLICE += ['fmrel%s%s' % (typ, b) for b in BARVY + (BARVY_KOL if typ in ('bicycle', 'mtb') else [])]
 KLICE = list(dict.fromkeys(KLICE))
 HLAVICKA = '''<?xml version="1.0" encoding="UTF-8"?>
 <!-- Tag mapping for mapsforge-map-writer. The fmrel* keys are produced by addfmreltags.pl taken from Freemap Slovakia;

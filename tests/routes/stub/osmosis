@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# Stub of osmosis for tests/routes/run.sh with the three calls of addfmreltags.pl on .osm files: only the relations, only the ways, and
+# the merge, which here is the file of the ways with the fmrel* tags.
+import re, shutil, sys
+
+args = sys.argv[1:]
+source = args[args.index('--rx') + 1]
+target = args[args.index('--wx') + 1]
+if '--merge' in args:
+    shutil.copy(source, target)
+else:
+    drop = 'way' if 'accept-relations' in args else 'relation'
+    with open(source, encoding='utf-8') as f:
+        text = f.read()
+    with open(target, 'w', encoding='utf-8') as f:
+        f.write(re.sub(r' *<%s .*?</%s>\n' % (drop, drop), '', text, flags=re.S))

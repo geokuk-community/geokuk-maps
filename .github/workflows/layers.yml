@@ -53,6 +53,7 @@ on:
       - "scripts/**"
       - "mapping/**"
       - "tests/themes/**"
+      - "tests/routes/**"
       - "tests/workflows/**"
       - ".github/workflows/themes.yml"
 
@@ -81,6 +82,9 @@ jobs:
       - name: Check the themes and the catalogue (fixtures in tests/themes)
         if: ${{ github.event_name == 'pull_request' }}
         run: tests/themes/run.sh
+      - name: Check the route tags (fixture in tests/routes)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: tests/routes/run.sh
       - name: Check that every step running finalize.sh passes TAG
         if: ${{ github.event_name == 'pull_request' }}
         run: python3 tests/workflows/finalize-tag.py .github/workflows/*.yml
