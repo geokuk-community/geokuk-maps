@@ -190,9 +190,14 @@ REMOVED_LAYERS="$work/removed.txt" python3 "$R/scripts/finalize-check.py" compar
 printf '[{"id": 1, "tag_name": "layers-2026-11", "draft": false}, {"id": 2, "tag_name": "layers-2026-10f", "draft": false}, {"id": 3, "tag_name": "layers-2026-11-split", "draft": true}, {"id": 4, "tag_name": "layers-2026-12", "draft": true}, {"id": 5, "tag_name": "v1", "draft": false}]\n' > "$work/releases.json"
 [ "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-12)" = "1 layers-2026-11" ] || fail "wrong previous release"
 [ -z "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-10)" ] || fail "a previous release before the first one"
-# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted.
+# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted. With --check it only warns.
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"][0]["files"][0]["size"]=int(1.7*1024**3); c["layers"][1]["files"][0]["size"]=2*1024**3; json.dump(c, open(sys.argv[2], "w"))' \
   "$T/layers.json" "$work/large.json"
+cp "$work/large.json" "$work/large-check.json"
+python3 "$R/scripts/omit-large.py" --check "$work/large-check.json" > "$work/out.txt"
+cmp -s "$work/large.json" "$work/large-check.json" || fail "omit-large.py --check changed the catalogue"
+grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" && grep -q '::warning::.*2.00 GiB, over the 2 GiB limit' "$work/out.txt" \
+  && [ "$(wc -l < "$work/out.txt")" = 2 ] || { cat "$work/out.txt"; fail "wrong warnings of omit-large.py --check"; }
 python3 "$R/scripts/omit-large.py" "$work/large.json" > "$work/out.txt"
 grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" || { cat "$work/out.txt"; fail "no warning at 1.7 GiB"; }
 grep -q '::warning::omitted: .*2.00 GiB' "$work/out.txt" || { cat "$work/out.txt"; fail "a 2 GiB layer is not omitted"; }
