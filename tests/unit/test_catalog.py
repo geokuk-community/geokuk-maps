@@ -75,6 +75,44 @@ class MergeCatalogTest(ScriptTest):
         self.assertEqual({'total': 2, 'have': [2]}, layer['_parts'])
         self.assertEqual(1, len(layer['files']))
 
+    def complete(self, tag='layers-2026-11', boxes=((57, 4, 64, 31), (64, 4, 72, 31)), known=True):
+        """The complete contours layer of Norway in two parts."""
+        parts = [self.part(i, tag=tag, content=tag.encode()) for i in (1, 2)]
+        for p, box in zip(parts, boxes):
+            self.cut(p, box, known)
+        return self.merge(*parts)
+
+    def cut(self, catalog, box, known=True):
+        layer, = catalog['layers']
+        layer['coverage']['bbox'] = list(box)
+        layer['files'][0]['bbox'] = list(box)
+        if not known:
+            del layer['files'][0]['bbox']
+        return catalog
+
+    def test_one_part_built_alone_keeps_the_others(self):
+        for known in (True, False):
+            with self.subTest(bbox_of_the_old_parts=known):
+                old = self.complete(known=known)
+                self.assertNotIn('_parts', old['layers'][0])
+                layer, = self.merge(old, self.cut(self.part(2), (64, 4, 72, 31)))['layers']
+                self.assertNotIn('_parts', layer)
+                self.assertEqual(['layers-2026-11/europe_norway.contours.1.map', 'layers-2026-12/europe_norway.contours.2.map'], [f['url'] for f in layer['files']])
+                self.assertEqual(old['layers'][0]['files'][0], layer['files'][0])
+                self.assertEqual(sum(f['size'] for f in layer['files']), layer['size'])
+                self.assertEqual([57, 4, 72, 31], layer['coverage']['bbox'])
+                self.assertIn('contours/europe/norway has parts from several releases: layers-2026-11 europe_norway.contours.1.map; layers-2026-12',
+                              self.ok('omit-large.py', 'merged.json'))
+
+    def test_a_part_that_does_not_fit_is_not_mixed_in(self):
+        for known, box in ((True, (65, 4, 72, 31)), (False, (64, 4, 73, 31)), (False, (64, 5, 72, 31))):
+            with self.subTest(bbox_of_the_old_parts=known, box=box):
+                layer, = self.merge(self.complete(known=known), self.cut(self.part(2), box))['layers']
+                self.assertEqual({'total': 2, 'have': [2]}, layer['_parts'])
+        for total in (3, 1):
+            layer, = self.merge(self.complete(), self.cut(self.part(1, total), (57, 4, 64, 31)))['layers']
+            self.assertEqual({'total': total, 'have': [1]}, layer['_parts'], 'another division')
+
     def test_an_incomplete_layer_is_omitted(self):
         monaco = self.region(self.path('monaco'), 'europe/monaco', 'layers-2026-12')
         merged = self.merge(monaco, self.part(1))
@@ -233,6 +271,23 @@ class DemSourceTest(ScriptTest):
         write_json(self.path('layers.json'), catalog)
         self.ok('dem-source.py', 'check', 'layers.json', 'layers-2026-12', env=self.env)
         self.fails('europe/monaco: dem from layers-2026-10e is not in layers.json', 'dem-source.py', 'check', 'layers.json', env=self.env)
+
+
+    def test_a_layer_with_parts_from_two_releases(self):
+        self.ok('dem-source.py', 'update', 'layers.json', env=self.env)
+        catalog = read_json(self.path('layers.json'))
+        contours = next(x for x in catalog['layers'] if x['id'] == 'contours/europe/monaco')
+        contours['files'].append(dict(contours['files'][0], url='layers-2026-12/europe_monaco.contours.2.map'))
+        write_json(self.path('layers.json'), catalog)
+        self.ok('dem-source.py', 'check', 'layers.json', 'layers-2026-12', env=self.env)
+        manifest = read_json(self.manifest)
+        manifest['regions']['europe/monaco']['fingerprint']['copernicus'] = '0' * 64  # the sources changed since the older part was built
+        write_json(self.manifest, manifest)
+        self.ok('dem-source.py', 'update', 'layers.json', env=self.env)
+        entry = read_json(self.manifest)['regions']['europe/monaco']
+        self.assertEqual(('layers-2026-12', 'layers-2026-10e'), (entry['contours'], entry['dem']))
+        self.ok('dem-source.py', 'check', 'layers.json', env=self.env)
+        self.fails('copernicus changed since', 'dem-source.py', 'reuse', 'europe/monaco', env=self.env)
 
 
 if __name__ == '__main__':

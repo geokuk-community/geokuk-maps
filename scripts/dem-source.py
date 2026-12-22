@@ -123,14 +123,19 @@ def save_manifest(manifest):
 
 
 def releases(catalog):
-    """{region: {type: release}} of the dem and contours layers (complete ones only) of a layers.json."""
+    """{region: {type: release}} of the dem and contours layers (complete ones only) of a layers.json; for a layer whose parts come
+    from several releases, the newest one."""
     result = {}
     for layer in catalog.get('layers', []):
         if layer['type'] in TYPES and '_parts' not in layer and layer.get('files'):
             tags = {f['url'].split('/')[0] for f in layer['files']}
-            if len(tags) == 1:
-                result.setdefault(layer['region'], {})[layer['type']] = tags.pop()
+            result.setdefault(layer['region'], {})[layer['type']] = max(tags)
     return result
+
+
+def mixed(catalog):
+    """Regions with a dem or contours layer whose parts come from several releases."""
+    return {x['region'] for x in catalog.get('layers', []) if x['type'] in TYPES and len({f['url'].split('/')[0] for f in x.get('files', [])}) > 1}
 
 
 def main():
@@ -162,7 +167,8 @@ def main():
         print(json.dumps(fingerprint(check_key(args[0])), indent=1))
     elif command == 'update':
         with open(args[0], encoding='utf-8') as f:
-            found = releases(json.load(f))
+            catalog = json.load(f)
+        found, partly = releases(catalog), mixed(catalog)
         manifest = load_manifest()
         keys = [check_key(k) for k in args[1:]] or sorted(found)
         for key in keys:
@@ -171,6 +177,12 @@ def main():
                 manifest['regions'].pop(key, None)
                 continue
             entry = dict(found[key])
+            if key in partly:
+                # The older parts were built from the recorded sources, so a change since then must still count as a change.
+                entry['fingerprint'] = manifest['regions'].get(key, {}).get('fingerprint', {})
+                print('%s: parts from several releases, the recorded fingerprint stays' % key)
+                manifest['regions'][key] = entry
+                continue
             try:
                 entry['fingerprint'] = fingerprint(key)
             except (OSError, RuntimeError) as ex:

@@ -51,10 +51,12 @@ if ! download_catalog "$ID"; then
   latest=$(api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .id 2>/dev/null || true)
   [ -n "$latest" ] && download_catalog "$latest" || true
 fi
-cur="$DIR/existing/layers.json"
+# The fragments are merged with each other first: parts of a region built together make a complete layer, and only the parts that
+# were not built are taken over from the existing catalogue.
+cur=
 for frag in "$DIR"/*/layers.json; do
   [ -f "$frag" ] && [ "$frag" != "$DIR/existing/layers.json" ] || continue
-  if [ -s "$cur" ]; then
+  if [ -n "$cur" ]; then
     python3 "$R/scripts/merge-catalog.py" "$cur" "$frag" "$DIR/merged.json"
     mv "$DIR/merged.json" "$DIR/layers.json"
   else
@@ -62,7 +64,12 @@ for frag in "$DIR"/*/layers.json; do
   fi
   cur="$DIR/layers.json"
 done
-[ -n "$regions" ] || cp "$cur" "$DIR/layers.json"
+if [ -z "$regions" ]; then
+  cp "$DIR/existing/layers.json" "$DIR/layers.json"
+elif [ -s "$DIR/existing/layers.json" ]; then
+  python3 "$R/scripts/merge-catalog.py" "$DIR/existing/layers.json" "$DIR/layers.json" "$DIR/merged.json"
+  mv "$DIR/merged.json" "$DIR/layers.json"
+fi
 if [ -n "$themes" ]; then
   python3 "$R/scripts/theme-catalog.py" "$DIR/layers.json" "$DIR/themes" "$TAG"
 fi

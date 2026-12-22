@@ -29,3 +29,11 @@ if omitted:
         f.write('\n')
     for o in omitted:
         print('::warning::omitted: ' + o)
+# Only some parts of such a layer were built (merge-catalog.py), on purpose or because the others failed.
+for layer in kept:
+    releases = {}
+    for x in layer['files']:
+        releases.setdefault(x['url'].split('/')[0], []).append(x['name'])
+    if len(releases) > 1:
+        print('::warning::%s has parts from several releases: %s'
+              % (layer['id'], '; '.join('%s %s' % (tag, ', '.join(names)) for tag, names in sorted(releases.items()))))
