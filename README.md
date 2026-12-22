@@ -91,7 +91,7 @@ GeoKuk release, and check that `GeoKuk-tema.zip` matches the layers (`scripts/th
 or `mapping/contours.xml` that the theme draws must be in the headers of the tourist and contours maps of the release (a missing tag
 stops the release and is listed). A rule for a tag of the layer family (`fmrel*`, `contour_ext`) that the tag mapping does not have,
 such as `fmrelbicyclebrown` (`addfmreltags.pl` knows the route colours red, blue, green, yellow, black and white and writes any other
-as `…default`), draws nothing and is only a warning. Of `GeoKuk-tema-PAWS.zip` only the loading is checked
+as `…default`), draws nothing and is only a warning. So are the route tags (`fmrel*`) in the headers that no rule of the theme draws. Of `GeoKuk-tema-PAWS.zip` only the loading is checked
 (the theme XML parses, every `file:` symbol is in the ZIP). `layers.json` lists `GeoKuk-tema.zip` (id `theme/geokuk`) under the
 top-level key `themes`, next to `layers` (file, size, SHA-256, date, the maps the theme is for, `version` of the theme from `tema.json` in the ZIP — `{"version": N, "for": …}`, N = 1, 2, 3… or a date YYYY.MM.DD; left out with a warning when the ZIP has no `tema.json`, as up to GeoKuk 6.5.0-beta.36 — and `source`, the link to the GeoKuk release); `GeoKuk-tema-PAWS.zip`
 is a release asset only and not in the catalogue. `version` stays 1, and GeoKuk 6.5.0 reads only `version`, `sources` and `layers`.
