@@ -224,6 +224,21 @@ python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"].appe
 expect_fail '1 layer(s) of the previous release are missing (omitted at 2 GiB, a failed build, or removed: then list them in mapping/removed-layers.txt): tourist/europe/andorra' \
   finalize "$work/fin/previous-more.json"
 echo "ok: finalize.sh compares the draft with the previous release"
+# theme-release-check.sh (themes.yml, mode=check) on the same stubs: the latest release by default, a tag that the theme draws and no
+# header has is an error, a draft is refused, and nothing is written to the release.
+release_check() { # $1 = tags of the headers, $2 = TAG
+  rm -rf "$work/fin/state"
+  python3 "$T/finalize-state.py" "$work/fin/state" "$work/fin/draft.json" "$work/fin/themes" "$T/layers.json" "$1"
+  PATH="$T/stub-finalize:$PATH" STATE="$work/fin/state" GH_TOKEN=x GITHUB_REPOSITORY=o/r TAG="$2" DIR="$work/fin/themes" \
+    bash "$R/scripts/theme-release-check.sh"
+}
+release_check "$T/tags.txt" '' > "$work/out.txt" 2>&1 || { cat "$work/out.txt"; fail "theme-release-check.sh failed on a complete release"; }
+grep -q 'Layers release layers-2026-11$' "$work/out.txt" && grep -q 'GeoKuk-tema-PAWS.zip: OK' "$work/out.txt" \
+  || { cat "$work/out.txt"; fail "theme-release-check.sh did not check the latest release"; }
+[ ! -e "$work/fin/state/patched" ] || fail "theme-release-check.sh changed a release"
+expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' release_check "$work/tags.txt" layers-2026-11
+expect_fail 'Release layers-2026-12 is not published' release_check "$T/tags.txt" layers-2026-12
+echo "ok: themes against a published release"
 # theme-fetch.sh stops before any download when the GeoKuk release lacks a theme or its .sha256, with a hint for the input geokuk
 # (GeoKuk 6.4.3, the latest release in November 2026, has neither ZIP).
 printf '{"tag_name": "v6.4.3", "published_at": "2026-10-01T00:00:00Z", "html_url": "https://example.invalid/v6.4.3", "assets": [{"name": "GeoKuk-tema.zip"}, {"name": "GeoKuk-tema.zip.sha256"}]}\n' > "$work/release.json"
