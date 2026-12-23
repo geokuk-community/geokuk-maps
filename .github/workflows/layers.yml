@@ -55,6 +55,7 @@ on:
       - "tests/themes/**"
       - "tests/workflows/**"
       - ".github/workflows/themes.yml"
+      - ".github/workflows/monthly-draft.yml"
 
 permissions:
   contents: read
@@ -93,6 +94,9 @@ jobs:
           echo "parts: types=all $parts, types=tourist $tourist, types=dem $dem"
           [ "$parts" -gt 0 ] && [ "$tourist" -eq 0 ] && [ "$dem" -eq "$parts" ] \
             && [ "$(python3 scripts/region-list.py --types tourist europe/norway:1/4)" = europe/norway:1/4 ]
+      - name: Check the start of the monthly draft
+        if: ${{ github.event_name == 'pull_request' }}
+        run: tests/workflows/monthly-draft.sh
       - id: list
         env:
           # A pull request builds Monaco, whose OSM sample is kept in tests/osm (and whose dem and contours are kept, dem-manifest.json).
