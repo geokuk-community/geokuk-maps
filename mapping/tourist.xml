@@ -473,6 +473,48 @@
 		<osm-tag key="fmrelbicycledefault" value="spring" zoom-appear="11" />
 		<osm-tag key="fmrelbicycledefault" value="stripe" zoom-appear="11" />
 		<osm-tag key="fmrelbicycledefault" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclebrown" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelbicycleorange" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelbicyclepurple" value="yes" zoom-appear="11" />
 		<osm-tag key="fmrelmtbred" value="cave" zoom-appear="11" />
 		<osm-tag key="fmrelmtbred" value="edu" zoom-appear="11" />
 		<osm-tag key="fmrelmtbred" value="education" zoom-appear="11" />
@@ -571,6 +613,48 @@
 		<osm-tag key="fmrelmtbdefault" value="spring" zoom-appear="11" />
 		<osm-tag key="fmrelmtbdefault" value="stripe" zoom-appear="11" />
 		<osm-tag key="fmrelmtbdefault" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelmtbbrown" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelmtborange" value="yes" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="cave" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="edu" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="education" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="interesting_object" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="local" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="major" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="none" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="peak" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="roundtrip" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="ruin" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="shelter" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="spring" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="stripe" zoom-appear="11" />
+		<osm-tag key="fmrelmtbpurple" value="yes" zoom-appear="11" />
 		<osm-tag key="fmrelhorsered" value="cave" zoom-appear="11" />
 		<osm-tag key="fmrelhorsered" value="edu" zoom-appear="11" />
 		<osm-tag key="fmrelhorsered" value="education" zoom-appear="11" />

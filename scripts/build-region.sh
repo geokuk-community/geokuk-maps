@@ -64,3 +64,4 @@ fi
 # Nothing to build: the catalog fragment stays empty and the outline is not published again.
 [ "$TYPES" = none ] && rm -f "$OUT/$BASE.poly"
 PART_TOTAL=${total:-} python3 "$D/build-catalog.py" "$OUT" "$REGION" "$NAME" "$BBOX" "${TAG:-layers-$(date -u +%Y-%m)}/"
+python3 "$D/omit-large.py" --check "$OUT/layers.json"
