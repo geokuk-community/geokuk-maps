@@ -96,6 +96,18 @@ as `…default`), draws nothing and is only a warning. So are the route tags (`f
 top-level key `themes`, next to `layers` (file, size, SHA-256, date, the maps the theme is for, `version` of the theme from `tema.json` in the ZIP — `{"version": N, "for": …}`, N = 1, 2, 3… or a date YYYY.MM.DD; left out with a warning when the ZIP has no `tema.json`, as up to GeoKuk 6.5.0-beta.36 — and `source`, the link to the GeoKuk release); `GeoKuk-tema-PAWS.zip`
 is a release asset only and not in the catalogue. `version` stays 1, and GeoKuk 6.5.0 reads only `version`, `sources` and `layers`.
 
+## Releasing the layers
+
+The layers are released once a month, by hand, in **Actions → Layers → Run workflow** on the branch `main`:
+
+1. **Build a draft:** `regions` = `all`, `publish` = `draft`, `tag` = `layers-YYYY-MM`. It takes about 3.5 hours. Users do not see a draft.
+2. **Check it:** every job `build` is green, the job `check-draft` passed and its warnings are explained.
+3. **Publish it:** `publish` = `finalize` with the same `tag`. GeoKuk offers the new layers from then on.
+4. **Record it:** run **DEM manifest** with `tag` = `latest` and have its pull request merged, if it opens one.
+
+A published release cannot be changed; a mistake found later needs a new one (`layers-YYYY-MMb`).
+The details of each step, all inputs of Layers and what to do when a run fails: [docs/maintenance.md](docs/maintenance.md).
+
 ## Workflows and data sources
 
 Every step runs as a GitHub Actions workflow with its inputs; the scripts in `scripts/` are run by these workflows.
