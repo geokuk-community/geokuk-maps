@@ -118,7 +118,7 @@ Data kept in the repository:
 | File or folder | Source | Workflow | Suggested frequency |
 |---|---|---|---|
 | `mapping/poly/<key>.poly` | mapsforge polygons, `maps/poly/<key>.poly` on the mirror of Hochschule Esslingen | Region outlines | Monthly |
-| `mapping/region-parts.json` | Written in this repository: regions whose dem and contours are built in parts (2 GiB limit of release assets); `regions=all` of Layers adds their parts (`scripts/region-list.py`) | – | When a layer nears 2 GiB |
+| `mapping/region-parts.json` | Written in this repository: regions whose dem and contours are built in parts (2 GiB limit of release assets; the build of a region warns about a file from 1.6 GiB); `regions=all` of Layers adds their parts (`scripts/region-list.py`) | – | When a layer nears 2 GiB |
 | `mapping/osm-blocks.json` | Written in this repository: planet blocks and streams (`scripts/osm-blocks.py check` verifies that every region has a block) | – | When regions are added |
 | `mapping/*.xml` | Written in this repository (tag mappings) | – | – |
 | `scripts/requirements.txt` | Pinned Python packages of the dem and contours jobs (pyhgtmap and its dependencies), installed with `--no-deps`; `scripts/pip-check.sh` fails the job on a conflict between the pins (except the caps of PyDrive2 on cryptography and pyOpenSSL). On Python 3.12 numpy stays below 2 (nptyping, needed by pyhgtmap), so scipy stays below 1.18 and contourpy below 1.4 | Dependabot (weekly pull requests) | Weekly |
