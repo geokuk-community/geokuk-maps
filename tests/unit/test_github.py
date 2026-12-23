@@ -1,6 +1,6 @@
 """The scripts that read and write GitHub, against the fake gh and curl of tests/unit/fake: the runs whose artifacts are accepted, the download
 of the artifacts, the upload to a draft, the download of the themes and the publication."""
-import hashlib, io, os, sys, unittest, zipfile
+import hashlib, io, json, os, sys, unittest, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from support import GEOKUK, LAYERS, FakeGitHub, ScriptTest, read_bytes, read_json, write_bytes, write_json
 
@@ -117,6 +117,31 @@ class PublishTest(GitHubTest):
         self.assertEqual(sorted(set(assets)), sorted(assets), 'an asset built again replaces the old one')
         self.assertTrue(self.github.asset('layers-2026-12', 'europe_monaco.tourist.map').endswith(b'again'))
 
+    def norway(self, folder, cuts, tag, parts=(1, 2, 3)):
+        """Artifacts of the given parts of the dem of Norway, cut at two latitudes."""
+        edges = [57] + list(cuts) + [72]
+        for part in parts:
+            out = os.path.join(folder, 'region-europe_norway_%d' % part)
+            self.region(out, 'europe/norway', tag, ('dem',), part, 3)
+            self.ok('build-catalog.py', out, 'europe/norway', 'Norway', '%d,4,%d,31' % (edges[part - 1], edges[part]), tag + '/', env={'PART_TOTAL': '3'})
+        self.built = folder
+
+    def test_one_part_or_all_parts_of_a_region(self):
+        def published(tag, mode='draft'):
+            code, out, err = self.publish(mode, tag)
+            self.assertEqual(0, code, out + err)
+            return self.urls(tag).get('dem/europe/norway')
+
+        old = ['layers-2026-11/europe_norway.dem.%d.zip' % i for i in (1, 2, 3)]
+        new = ['layers-2026-12/europe_norway.dem.%d.zip' % i for i in (1, 2, 3)]
+        self.norway(self.path('norway'), (62, 67), 'layers-2026-11')
+        self.assertEqual(old, published('layers-2026-11', 'release'))
+        self.norway(self.path('one'), (62, 67), 'layers-2026-12', parts=[2])
+        self.assertEqual([old[0], new[1], old[2]], published('layers-2026-12'))
+        # All parts, the first one cut as before and the others not: the layer is complete and nothing old stays in it.
+        self.norway(self.path('all'), (62, 68), 'layers-2026-12')
+        self.assertEqual(new, published('layers-2026-12'))
+
     def test_a_single_artifact_without_its_own_folder(self):
         self.built = self.path('flat')
         self.region(self.built, 'europe/malta', 'layers-2026-12')
@@ -210,6 +235,27 @@ class FinalizeTest(GitHubTest):
         self.assertEqual(0, code, out + err)
         release = self.github.get('layers-2026-12')
         self.assertEqual((False, True), (release['draft'], release['make_latest']))
+
+    def test_a_failed_part_stops_only_the_publication(self):
+        # The draft has the first part of the dem, the second one is still in the previous release.
+        catalog = json.loads(self.github.asset('layers-2026-12', 'layers.json'))
+        release = self.github.get('layers-2026-12')
+        dem = next(x for x in catalog['layers'] if x['id'] == 'dem/europe/monaco')
+        data = b'part 1'
+        dem['files'].append(dict(dem['files'][0], name='europe_monaco.dem.1.zip', path='europe/monaco.dem.1.zip', url='layers-2026-12/europe_monaco.dem.1.zip',
+                                 size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        release['assets'].append({'id': self.github.blob(data), 'name': 'europe_monaco.dem.1.zip', 'state': 'uploaded', 'size': len(data),
+                                  'digest': 'sha256:' + hashlib.sha256(data).hexdigest()})
+        text = json.dumps(catalog).encode()
+        next(a for a in release['assets'] if a['name'] == 'layers.json')['id'] = self.github.blob(text)
+        self.github.save()
+        code, out, err = self.finalize(DRY_RUN='1')
+        self.assertEqual(0, code, out + err)
+        self.assertIn('::warning::dem/europe/monaco: parts not built for layers-2026-12', out)
+        code, out, err = self.finalize(DRY_RUN='0')
+        self.assertNotEqual(0, code)
+        self.assertIn('1 layer(s) with parts from an older release', err)
+        self.assertNotIn('PATCH', self.github.calls())
 
     def test_a_failed_check_publishes_nothing(self):
         def missing(tag, name):

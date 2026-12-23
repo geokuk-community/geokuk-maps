@@ -142,6 +142,11 @@ Data kept in the repository:
 | `mapping/copernicus-tilelist.txt` | `https://copernicus-dem-30m.s3.amazonaws.com/tileList.txt` | Copernicus tile list | Quarterly |
 | `mapping/dem-manifest.json` | Release of the dem and contours of each region and the fingerprint of their sources; Layers keeps them when the fingerprint is unchanged (`dem_reuse=changed`) | DEM manifest | After each finalized release |
 
+One part of a region of `mapping/region-parts.json` can be built alone, with `dem_reuse=all` (`europe/norway:1/4`): the other parts are
+taken over from the previous release when the parts are cut the same way, and the publish job warns that the layer has parts from several
+releases. `check-draft` and `check` only warn about such a layer in the draft; `finalize` and `publish=release` fail, because a missing part
+usually means a failed build: build it into the draft again, or list the layer in `mapping/partial-layers.txt` when it is on purpose. A layer that was never complete needs all its parts.
+
 Pull requests that change the scripts, the workflows or `mapping/` run the tests in `tests/unit` (`tests.yml`) against a fake GitHub;
 they download, build and publish nothing. Run them locally with `python3 -m unittest discover -s tests/unit` (needs `jq` and `unzip`).
 

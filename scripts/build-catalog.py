@@ -48,6 +48,7 @@ def build(folder, region, name, bbox, prefix):
             layer['contourInterval'] = m['contourInterval']
         layer['coverage'] = coverage
         if part:
+            layer['files'][0]['bbox'] = [south, west, north, east]  # merge-catalog.py: the cuts of the parts
             layer['_parts'] = {'total': int(os.environ['PART_TOTAL']), 'have': [int(part)]}
         for k in ('license', 'attribution', 'attributionFull', 'theme', 'note'):
             if k in m:

@@ -11,6 +11,8 @@
                                    (nothing for the first one); tags with a suffix after a dash (layers-2026-11-split) are tests
   compare layers.json previous.json   fails when a layer id of the previous release is missing, unless mapping/removed-layers.txt
                                    (or the file in REMOVED_LAYERS) lists it
+  parts layers.json tag [warn]     fails when a layer has parts from this release and from older ones (a part whose build failed), unless
+                                   mapping/partial-layers.txt (or the file in PARTIAL_LAYERS) lists it; only a warning with "warn"
   other-tags layers.json tag       prints the other releases that layers.json points to (dem and contours kept from an older release)
   verify-other layers.json tag dir     the same checks for the files in those releases, with dir/<release>.assets.json and
                                    dir/releases.json (the release must be published, not a draft)"""
@@ -245,6 +247,21 @@ def main():
         if missing:
             sys.exit('%d layer(s) of the previous release are missing (omitted at 2 GiB, a failed build, or removed: then list them in '
                      'mapping/removed-layers.txt): %s' % (len(missing), ', '.join(missing[:50])))
+    elif cmd == 'parts':
+        catalog, tag, warn = load(sys.argv[2]), sys.argv[3], sys.argv[4:] == ['warn']
+        path = os.environ.get('PARTIAL_LAYERS') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'mapping', 'partial-layers.txt')
+        with open(path, encoding='utf-8') as f:
+            allowed = {line.strip() for line in f if line.strip() and not line.startswith('#')}
+        problems = []
+        for layer in catalog.get('layers', []):
+            older = [f['url'] for f in layer['files'] if f['url'].split('/')[0] != tag]
+            if older and len(older) < len(layer['files']) and layer['id'] not in allowed:
+                problems.append('%s: parts not built for %s: %s' % (layer['id'], tag, ', '.join(older)))
+        for p in problems:
+            print(('::warning::%s; publishing will fail' if warn else '%s') % p)
+        if problems and not warn:
+            sys.exit('%d layer(s) with parts from an older release (a failed build: build these parts again into the draft; on purpose: list the '
+                     'layers in mapping/partial-layers.txt); the release was not published' % len(problems))
     elif cmd == 'other-tags':
         tag = sys.argv[3]
         for t in sorted({r[1] for r in references(load(sys.argv[2])) if r[1] != tag}):
