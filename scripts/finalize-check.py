@@ -9,7 +9,7 @@
                                    dir/<tag>.assets.json for this release and dir/<release>.assets.json for older ones
   previous releases.json tag       prints "<id> <tag>" of the newest published monthly release layers-YYYY-MM[a-z] older than tag
                                    (nothing for the first one); tags with a suffix after a dash (layers-2026-11-split) are tests
-  compare layers.json previous.json   fails when a layer id of the previous release is missing, unless mapping/removed-layers.txt
+  compare layers.json previous.json   warns about a layer that is more than 10 % smaller than before, and fails when a layer id of the previous release is missing, unless mapping/removed-layers.txt
                                    (or the file in REMOVED_LAYERS) lists it
   other-tags layers.json tag       prints the other releases that layers.json points to (dem and contours kept from an older release)
   verify-other layers.json tag dir     the same checks for the files in those releases, with dir/<release>.assets.json and
@@ -28,6 +28,7 @@ def load(path):
 THEMES = {'theme/geokuk': 'GeoKuk-tema.zip'}
 THEME_ASSETS = ('GeoKuk-tema.zip', 'GeoKuk-tema.zip.sha256', 'GeoKuk-tema-PAWS.zip', 'GeoKuk-tema-PAWS.zip.sha256')
 KNOWN = {'tourist': 'map', 'contours': 'map', 'dem': 'hgt-zip'}
+SMALLER = 0.1  # share of its size that a layer may lose against the previous release without a warning (compare)
 SHA256 = re.compile(r'[0-9a-f]{64}')
 
 
@@ -100,6 +101,10 @@ def compat(catalog):
     for ident in sorted(set(found) - set(THEMES)):
         problems.append('%s: theme not expected in layers.json' % ident)
     return problems
+
+
+def sizes(catalog):
+    return {x['id']: sum(f['size'] for f in x['files']) for x in catalog.get('layers', [])}
 
 
 def references(catalog):
@@ -242,6 +247,11 @@ def main():
         have = {x['id'] for x in new.get('layers', [])}
         missing = sorted({x['id'] for x in old.get('layers', [])} - have - removed)
         print('layers: %d in the previous release, %d in this one, %d removed on purpose' % (len(old.get('layers', [])), len(have), len(removed)))
+        before, now = sizes(old), sizes(new)
+        for ident in sorted(set(before) & set(now)):
+            if now[ident] < before[ident] * (1 - SMALLER):
+                print('::warning::%s is %.1f %% smaller than in the previous release (%.2f MiB, before %.2f MiB); check that its data are complete'
+                      % (ident, 100 - 100 * now[ident] / before[ident], now[ident] / 1024 ** 2, before[ident] / 1024 ** 2))
         if missing:
             sys.exit('%d layer(s) of the previous release are missing (omitted at 2 GiB, a failed build, or removed: then list them in '
                      'mapping/removed-layers.txt): %s' % (len(missing), ', '.join(missing[:50])))
