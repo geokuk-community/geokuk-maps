@@ -178,6 +178,16 @@ assert new['layers'] == old['layers'] and new['sources'] == old['sources'] and n
 assert [(t['id'], t['files'][0]['url']) for t in new['themes']] == [('theme/geokuk', 'layers-2026-11/GeoKuk-tema.zip')], new['themes']
 print('ok: themes added to the draft, its layers unchanged')
 PY
+# other-drafts.sh names the other drafts layers-* only: not the draft of TAG, a published release or a draft of another name.
+other_drafts() {
+  PATH="$T/stub:$PATH" STATE="$work/stub" GH_TOKEN=x GITHUB_REPOSITORY=o/r TAG=layers-2026-11 bash "$R/scripts/other-drafts.sh"
+}
+OTHER_RELEASES='[{"tag_name": "layers-2026-12", "draft": true}, {"tag_name": "layers-2026-10", "draft": false}, {"tag_name": "v1", "draft": true}]' \
+  other_drafts > "$work/out.txt"
+[ "$(cat "$work/out.txt")" = '::warning::Another draft release exists: layers-2026-12 (this run writes layers-2026-11)' ] \
+  || { cat "$work/out.txt"; fail "wrong warning about other drafts"; }
+[ -z "$(other_drafts)" ] || fail "a warning without another draft"
+echo "ok: other drafts"
 # A layer of the previous release that is missing in the new layers.json fails, unless mapping/removed-layers.txt lists it.
 python3 "$R/scripts/finalize-check.py" compare "$T/layers.json" "$T/layers.json"
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"]=[x for x in c["layers"] if x["id"] != "tourist/europe/monaco"]; json.dump(c, open(sys.argv[2], "w"))' \
