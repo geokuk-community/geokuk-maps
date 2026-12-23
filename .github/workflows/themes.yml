@@ -4,12 +4,18 @@ name: Themes
 # building the layers: scripts/theme-fetch.sh (SHA-256 and attestation), scripts/theme-check.py against the tag mapping,
 # scripts/publish.sh with the themes only (ZIPs and layers.json), then the check of check-draft (scripts/finalize.sh with DRY_RUN=1),
 # which compares the themes with the headers of every map of the release. Layers (publish=draft or release) adds the themes on its own.
+# mode=check only checks the themes of a GeoKuk release against the published layers (scripts/theme-release-check.sh); it writes nothing.
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "add = add the themes to the draft release tag; check = only check the themes against a published release, without uploading anything"
+        type: choice
+        options: [add, check]
+        default: add
       tag:
-        description: "Draft release layers-YYYY-MM[suffix] to add the themes to"
-        required: true
+        description: "add: draft release layers-YYYY-MM[suffix] to add the themes to (required); check: published release, default the latest"
+        default: ""
       geokuk:
         description: "Release tag of geokuk-community/geokuk, also a prerelease (v6.5.0-beta.36); default the latest release, never a prerelease"
         default: ""
@@ -18,7 +24,27 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    if: ${{ inputs.mode == 'check' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the GeoKuk themes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEOKUK: ${{ inputs.geokuk }}
+          DIR: ${{ runner.temp }}/themes
+        run: scripts/theme-fetch.sh
+      - name: Check the themes against the published layers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          DIR: ${{ runner.temp }}/themes
+        run: scripts/theme-release-check.sh
+
   themes:
+    if: ${{ inputs.mode == 'add' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -28,6 +54,11 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the input tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [ -n "$TAG" ] || { echo "::error::mode=add needs the input tag (the draft release)" >&2; exit 1; }
       - name: Download and check the GeoKuk themes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

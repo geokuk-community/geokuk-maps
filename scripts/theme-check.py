@@ -3,11 +3,12 @@
   geokuk theme.zip [--tags tags.txt] [--notice]
       The rules of the theme whose tags belong to the layers (a key=value of mapping/tourist.xml or mapping/contours.xml, or a key of
       the family that only the layers have: fmrel*, contour_ext) are checked against the layers.
-      - A tag of the family that the tag mapping does not have (e.g. fmrelbicyclebrown: addfmreltags.pl knows only the colours red,
-        blue, green, yellow, black and white and writes any other as ...default) is a rule that never draws anything: a warning.
+      - A tag of the family that the tag mapping does not have (e.g. fmrelhorsebrown: addfmreltags.pl knows only the colours red,
+        blue, green, yellow, black and white, for bicycle and mtb also brown, orange and purple, and writes any other as ...default) is a rule that never draws anything: a warning.
       - With --tags (lines "poi key=value" / "way key=value" from scripts/map-tags.py over the headers of every tourist and contours .map
         of a release), a tag of the mapping that the theme draws must be in those headers, or the release lacks it: an error. The map
         writer lists only the tags that occur in the data, so the headers of all regions are joined.
+        The other way round, the fmrel* tags of the headers that no rule of the theme draws are one warning.
       --notice lists the tags of the layers that the theme does not use. Every src="file:..." must be a file in the ZIP.
   paws theme.zip
       Only that the ZIP holds a render theme that parses and that every src="file:..." is a file in the ZIP.
@@ -20,6 +21,8 @@ MAPPINGS = ('tourist.xml', 'contours.xml')
 # Keys that only the layers write; the other keys of the mappings (natural, highway...) are also in the mapsforge base maps,
 # so a value of theirs that the layers do not have is left to the base map.
 LAYER_ONLY = re.compile(r'fmrel.*|contour_ext')
+# Written next to fmrelhiking<colour> of the same route, which is the key to check.
+HIKING_COPY = re.compile(r'fmrelhiking(local|unknown).+')
 KINDS = {'node': ('poi',), 'way': ('way',), 'any': ('poi', 'way')}
 
 
@@ -85,6 +88,17 @@ def theme_tags(themes):
     return used
 
 
+def undrawn_routes(present, used):
+    """The fmrel* tags of the layers that no rule draws: the key when none of its values is drawn, else key=value."""
+    values, undrawn = {}, {}
+    for kind, k, v in present:
+        if k.startswith('fmrel') and not HIKING_COPY.fullmatch(k):
+            values.setdefault(k, set()).add(v)
+            if (kind, k, v) not in used and (kind, k, '*') not in used:
+                undrawn.setdefault(k, set()).add(v)
+    return [x for k in sorted(undrawn) for x in ([k] if undrawn[k] == values[k] else ['%s=%s' % (k, v) for v in sorted(undrawn[k])])]
+
+
 def check_geokuk(path, tags_file, notice):
     themes, problems = read_themes(path)
     mapping = mapping_tags()
@@ -128,6 +142,9 @@ def check_geokuk(path, tags_file, notice):
         print('::warning::pravidlo tématu, které vrstva nevytváří (nekreslí se): %s; tag is not in mapping/tourist.xml or mapping/contours.xml' % d)
     if dead:
         print('%d theme rule(s) for tags that the layers never write (warnings)' % len(dead))
+    undrawn = undrawn_routes(present or (), used)
+    if undrawn:
+        print('::warning::trasy vrstvy, které téma nekreslí: %s; no rule of the theme matches these tags' % ', '.join(undrawn))
     if notice and present is not None:
         unused = sorted('%s %s=%s' % p for p in present if not any((p[0], p[1], v) in used for v in (p[2], '*')))
         print('::notice::%d tags of the layers are not used by the theme: %s' % (len(unused), ', '.join(unused[:200])))

@@ -40,7 +40,7 @@ for other in $others; do
 done
 python3 "$R/scripts/finalize-check.py" verify-other "$work/layers.json" "$TAG" "$work/other"
 python3 "$R/scripts/dem-source.py" check "$work/layers.json" "$TAG"
-mkdir -p "$work/themes" "$work/headers"
+mkdir -p "$work/themes"
 for name in GeoKuk-tema.zip GeoKuk-tema-PAWS.zip; do
   tid=$(python3 "$R/scripts/finalize-check.py" asset-id "$work/assets.json" "$name")
   api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$tid" > "$work/themes/$name"
@@ -52,12 +52,7 @@ for name in GeoKuk-tema.zip GeoKuk-tema-PAWS.zip; do
     || { echo "$name has no valid build provenance attestation" >&2; exit 1; }
 done
 cp "$work/assets.json" "$work/other/$TAG.assets.json"
-python3 "$R/scripts/finalize-check.py" map-assets "$work/layers.json" "$TAG" "$work/other" > "$work/maps.txt"
-echo "Reading the headers of $(wc -l < "$work/maps.txt") maps"
-export GH_TOKEN GITHUB_REPOSITORY
-xargs -r -P 8 -L 1 "$R/scripts/map-header.sh" "$work/headers" < "$work/maps.txt"
-for f in "$work"/headers/*.map; do python3 "$R/scripts/map-tags.py" "$f"; done | sort -u > "$work/tags.txt"
-echo "Tags of the layers: $(wc -l < "$work/tags.txt")"
+"$R/scripts/layer-tags.sh" "$work/layers.json" "$TAG" "$work/other" > "$work/tags.txt"
 python3 "$R/scripts/theme-check.py" geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/tags.txt" --notice
 python3 "$R/scripts/theme-check.py" paws "$work/themes/GeoKuk-tema-PAWS.zip"
 if [ "${DRY_RUN:-}" = 1 ]; then
