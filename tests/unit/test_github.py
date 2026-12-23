@@ -255,7 +255,7 @@ class FinalizeTest(GitHubTest):
         code, out, err = self.finalize(DRY_RUN='0')
         self.assertNotEqual(0, code)
         self.assertIn('1 layer(s) with parts from an older release', err)
-        self.assertFalse('PATCH' in self.github.calls())
+        self.assertNotIn('PATCH', self.github.calls())
 
     def test_a_failed_check_publishes_nothing(self):
         def missing(tag, name):
