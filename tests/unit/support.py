@@ -73,7 +73,7 @@ class ScriptTest(unittest.TestCase):
         """(exit code, stdout, stderr) of scripts/<script>."""
         command = [sys.executable if script.endswith('.py') else 'bash', os.path.join(SCRIPTS, script)] + [str(a) for a in args]
         r = subprocess.run(command, cwd=self.work, env=dict(os.environ, **(env or {})), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           encoding='utf-8')
+                           encoding='utf-8', timeout=120)
         return r.returncode, r.stdout, r.stderr
 
     def ok(self, script, *args, env=None):

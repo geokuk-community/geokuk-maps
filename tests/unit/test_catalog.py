@@ -93,6 +93,18 @@ class FinalizeCheckTest(ScriptTest):
         write_json(self.path('releases.json'), [{'id': i, 'tag_name': tag, 'draft': draft} for i, (tag, draft) in enumerate(items, 1)])
         return self.path('releases.json')
 
+    def test_previous_is_the_last_monthly_release(self):
+        path = self.releases(('layers-2026-12', True), ('layers-2026-11', False), ('layers-2026-11b', False), ('layers-2026-11-split', False), ('v9', False))
+        self.assertEqual('3 layers-2026-11b', self.ok('finalize-check.py', 'previous', path, 'layers-2026-12').strip())
+        self.assertEqual('2 layers-2026-11', self.ok('finalize-check.py', 'previous', path, 'layers-2026-11b').strip())
+        self.assertEqual('', self.ok('finalize-check.py', 'previous', path, 'layers-2026-11'))
+
+    def test_asset_id_of_an_uploaded_asset(self):
+        write_json(self.path('assets.json'), [{'id': 1, 'name': 'a', 'state': 'starter'}, {'id': 2, 'name': 'layers.json', 'state': 'uploaded'}])
+        self.assertEqual('2', self.ok('finalize-check.py', 'asset-id', 'assets.json', 'layers.json').strip())
+        self.fails('Asset a not found', 'finalize-check.py', 'asset-id', 'assets.json', 'a')
+        self.fails('Unknown command publish', 'finalize-check.py', 'publish')
+
     def test_release_takes_the_only_draft(self):
         path = self.releases(('layers-2026-12', True), ('layers-2026-11', False), ('v1', True))
         self.assertEqual('1 layers-2026-12', self.ok('finalize-check.py', 'release', path, '').strip())
