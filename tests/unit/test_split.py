@@ -1,7 +1,6 @@
 """The scripts that cut the OSM data: osm-planet.sh and osm-split.sh with osmium on the sample of Monaco in tests/osm, the choice of the planet
 (planet-latest.py) and the addresses of Geofabrik (geofabrik-url.py). Nothing is downloaded: aws and curl are replaced by scripts."""
-import contextlib, hashlib, io, json, os, subprocess, sys, unittest
-from unittest import mock
+import contextlib, hashlib, io, json, os, subprocess, sys, unittest, unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from support import ROOT, ScriptTest, load, read_bytes, write_bytes
 
@@ -90,8 +89,8 @@ class PlanetLatestTest(unittest.TestCase):
             key = 'planet/pbf/20%s/planet-%s.osm.pbf' % (n[:2], n.rstrip('-'))
             found += [key] if n.endswith('-') else [key, key + '.md5']
         out = io.StringIO()
-        with mock.patch.object(script, 'keys', lambda prefix: [k for k in found if k.startswith(prefix)]), mock.patch.object(script, 'datetime') as clock, \
-                mock.patch.object(sys, 'argv', ['planet-latest.py'] + list(args)), contextlib.redirect_stdout(out):
+        with unittest.mock.patch.object(script, 'keys', lambda prefix: [k for k in found if k.startswith(prefix)]), unittest.mock.patch.object(script, 'datetime') as clock, \
+                unittest.mock.patch.object(sys, 'argv', ['planet-latest.py'] + list(args)), contextlib.redirect_stdout(out):
             clock.now.return_value.year = year
             script.main()
         return out.getvalue().strip()
