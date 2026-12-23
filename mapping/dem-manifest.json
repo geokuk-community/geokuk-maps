@@ -138,6 +138,14 @@
     "poly": "c7d7dce360d2ef3d9b78658b76647410ca59219d6eaa85fa111c638655d8c4e8"
    }
   },
+  "europe/france": {
+   "contours": "layers-2026-12",
+   "dem": "layers-2026-12",
+   "fingerprint": {
+    "copernicus": "575462aebe7ee9af811e7742b44aecba9eff200f56dd45909b4c1b83cff24a19",
+    "poly": "97870c5d6718d958ced9a5dcc944eea1bea486059a69efb41fb311ad4e015932"
+   }
+  },
   "europe/france/alsace": {
    "contours": "layers-2026-10e",
    "dem": "layers-2026-10e",
@@ -362,6 +370,14 @@
     "poly": "7d377c2747d6bca2abbd04d61405337631f280ee509052017161aa83423b70ba"
    }
   },
+  "europe/germany": {
+   "contours": "layers-2026-12",
+   "dem": "layers-2026-12",
+   "fingerprint": {
+    "copernicus": "e248d95ee86ec7ff5ae82e1f73aee71eadb8b53940275442ab53e215b4544b45",
+    "poly": "95a1710cb613629c6cf2875c852a9af09935b6e9ee7b873c5d604a56a7e5e0bd"
+   }
+  },
   "europe/germany/baden-wuerttemberg": {
    "contours": "layers-2026-10e",
    "dem": "layers-2026-10e",
@@ -490,6 +506,14 @@
     "poly": "5482eac497076a1d4eca6e2e90fe2cf0e2c1e23cb9fb2a0e81e068dad9e4c75b"
    }
   },
+  "europe/great-britain": {
+   "contours": "layers-2026-12",
+   "dem": "layers-2026-12",
+   "fingerprint": {
+    "copernicus": "237e6efc90500af166ade57bb81da54e4cdbe54ba6efd15b8f59540ac0c26d50",
+    "poly": "7c07d7950683d58db41ee0d8eb472e33f4d314016e24ce1fc879e0fb41613fde"
+   }
+  },
   "europe/greece": {
    "contours": "layers-2026-10e",
    "dem": "layers-2026-10e",
@@ -536,6 +560,14 @@
    "fingerprint": {
     "copernicus": "d3ef95976a040bc3ff8216cbb87880755d691724b12f8a6ac98c2f921e32903b",
     "poly": "b0e8395acdbf35e98624a5c3d533019028b89b0da49eeff9e83fa71f827ba864"
+   }
+  },
+  "europe/italy": {
+   "contours": "layers-2026-12",
+   "dem": "layers-2026-12",
+   "fingerprint": {
+    "copernicus": "939c68fd642aa8250d02c5acee1e02e654d4f85e8d1f1582bc9cb3cb77b68079",
+    "poly": "6cd780c5dec3830b6b6ec20e5c7cd7b3706ab54c52e6aef12832e1f22bf3e1e7"
    }
   },
   "europe/italy/centro": {
@@ -816,6 +848,14 @@
    "fingerprint": {
     "copernicus": "53522f156870c3a179445f2ac86d36c88bfbca01d85e376fd429eb0b91aca164",
     "poly": "f5813a8cda35bb54b0d3123e62701165e10068f532b0aa0fda70926f2d7ddc32"
+   }
+  },
+  "europe/spain": {
+   "contours": "layers-2026-12",
+   "dem": "layers-2026-12",
+   "fingerprint": {
+    "copernicus": "011913147ff77d0aa4c449aeed26fcbf031f39864132031450a3521d816c9acb",
+    "poly": "c7040aa69901fadcfb8edd65d9e23649063e408927fa46d78c39b3f0e306a58e"
    }
   },
   "europe/spain/andalucia": {

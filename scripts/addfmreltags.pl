@@ -2,6 +2,7 @@
 # read the given .pbf/.osm file and add fmrel* tags for ways in relations (type=route, route=*)
 # Modified 2026-10-15: isValidHikingSymbol compares the value literally (not as a regular expression); a symbol outside the list is replaced by none for the other route types.
 # Modified 2026-10-18: fmrelhikingname = name:cs or name of official hiking routes (rwn/nwn/iwn) without section names ("A - B", "[Z] ...", spojka, etapa).
+# Modified 2026-12-22: brown, orange and purple are kept for bicycle and mtb routes (@cycleColours); the number of route relations per fmrel* key is printed.
 #
 # Parameters:
 # <1> - imported file
@@ -33,6 +34,9 @@ use warnings;
 
 my @allowedHikingSymbols = qw(cave edu education interesting_object local major none peak roundtrip ruin shelter spring stripe yes);
 my @allowedFootValues = (@allowedHikingSymbols, qw(learning alternative horse ski bicycle wheelchair));
+# Colours of bicycle and mtb routes next to those of getColour; the other route types write them as default.
+my @cycleColours = qw(brown orange purple);
+my %routeCount;
 my $line;
 
 # input file
@@ -91,6 +95,7 @@ print("DONE.\n");
 print("Reading Relations file... ");
 my ($fmRelTags) = processRelations($tmpRelFile);
 print("DONE.\n");
+print("Route relations: ", join(", ", map { "$_ $routeCount{$_}" } sort(keys(%routeCount))), "\n");
 deletetmpfile($tmpRelFile);
 
 $command = "osmosis $inputTypeParam $inFile --tf reject-nodes --tf reject-relations --tf accept-ways --wx $tmpWayFile 1>>$redirOutput";
@@ -210,6 +215,7 @@ sub collectFmRelRouteTags {
 	my $action = $relTags->{"route"};
 	if (defined($dispatchTable->{$action})) {
 		my $newTags = $dispatchTable->{$action}->($relTags);
+		$routeCount{$_}++ for grep(!/(ref|name)$/, keys(%$newTags));
 		addNewTags2Cache($destTags, $newTags, $relItems);
 	}
 }
@@ -237,9 +243,9 @@ sub deletetmpfile {
 }
 
 sub getColour {
-	my ($relTags) = @_;
+	my ($relTags, @moreColours) = @_;
 	my $colour = "";
-	our @colours = ("red", "blue", "green", "yellow", "black", "white");
+	my @colours = ("red", "blue", "green", "yellow", "black", "white", @moreColours);
 
 	if (defined($relTags->{"osmc:symbol"})) { # get the colour from the osmc:symbol
 		my $osmc = $relTags->{"osmc:symbol"};
@@ -262,7 +268,7 @@ sub getColour {
 sub getFmRelBicycleTags {
 	my ($relTags) = @_;
 	my $fmRelTags = {};
-	my $colour = getColour($relTags);
+	my $colour = getColour($relTags, @cycleColours);
 	my $symbol = getSymbol($relTags);
 
 	if (defined($relTags->{"ref"})) { $fmRelTags->{"fmrelbicycleref"} = $relTags->{"ref"}; }
@@ -354,7 +360,7 @@ sub getFmRelHorseTags {
 sub getFmRelMtbTags {
 	my ($relTags) = @_;
 	my $fmRelTags = {};
-	my $colour = getColour($relTags);
+	my $colour = getColour($relTags, @cycleColours);
 	my $symbol = getSymbol($relTags);
 
 	if (defined($relTags->{"ref"})) { $fmRelTags->{"fmrelmtbref"} = $relTags->{"ref"}; }

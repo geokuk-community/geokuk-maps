@@ -28,14 +28,14 @@ check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$T/tags.txt" --notice | tee 
 grep -q 'not used by the theme' "$work/out.txt" || fail "no notice about unused tags"
 check paws "$work/themes/GeoKuk-tema-PAWS.zip"
 
-# Rules for tags of the layer family that the layers never write (as GeoKuk-tema.zip of v6.5.0-beta.36: fmrelbicyclebrown/orange/purple,
-# fmrelmtb...; addfmreltags.pl writes other colours as ...default): warnings, the check passes, also against the headers.
+# Rules for tags of the layer family that the layers never write (fmrelhorsebrown, fmrelhorseorange,
+# fmrelskipurple; addfmreltags.pl writes other colours as ...default): warnings, the check passes, also against the headers.
 cp -r "$T/geokuk" "$work/dead"
-sed -i 's|</rendertheme>|	<rule e="way" k="fmrelbicyclebrown\|fmrelbicycleorange\|fmrelmtbpurple" v="*">\n		<line stroke="#a05000" stroke-width="1" />\n	</rule>\n</rendertheme>|' "$work/dead/GeoKuk.xml"
+sed -i 's|</rendertheme>|	<rule e="way" k="fmrelhorsebrown\|fmrelhorseorange\|fmrelskipurple" v="*">\n		<line stroke="#a05000" stroke-width="1" />\n	</rule>\n</rendertheme>|' "$work/dead/GeoKuk.xml"
 sed -i 's/v="major|local|learning"/v="major|local|learning|purple"/' "$work/dead/GeoKuk.xml"
 zipdir "$work/dead" "$work/dead.zip"
 check geokuk "$work/dead.zip" --tags "$T/tags.txt" | tee "$work/out.txt"
-for w in 'fmrelbicyclebrown=* (way)' 'fmrelbicycleorange=* (way)' 'fmrelmtbpurple=* (way)' 'fmrelhikingred=purple (way)'; do
+for w in 'fmrelhorsebrown=* (way)' 'fmrelhorseorange=* (way)' 'fmrelskipurple=* (way)' 'fmrelhikingred=purple (way)'; do
   grep -qF "::warning::pravidlo tématu, které vrstva nevytváří (nekreslí se): $w" "$work/out.txt" || fail "no warning for $w"
 done
 # Only tags of the layer family get this warning; rules for the base map (highway, natural=peak in the fixture) are left out.
@@ -43,12 +43,25 @@ if grep 'pravidlo tématu' "$work/out.txt" | grep -vqE ': (fmrel|contour_ext)'; 
   fail "a theme rule outside fmrel*/contour_ext is reported as a rule that the layers never write"
 fi
 echo "ok: rules that the layers never draw are warnings"
+# The other way round, route tags in the headers that no rule draws are one warning: the key when none of its values is drawn, else
+# key=value; fmrelhikinglocal* and fmrelhikingunknown* only repeat fmrelhiking*. A theme that draws them all gets no warning.
+printf 'way %s\n' fmrelhikingred=major fmrelhikingblue=yes fmrelhikinglocalblue=yes fmrelhikingunknownblue=yes fmrelskiblue=none fmrelskiblue=major \
+  contour_ext=elevation_major contour_ext=elevation_medium contour_ext=elevation_minor > "$work/routes.txt"
+grep -E '^(poi|way) (information|tower:type)=' "$T/tags.txt" >> "$work/routes.txt"
+printf 'way %s\n' fmrelhikingred=local fmrelhikingred=learning fmrelhikingblue=major fmrelhikinggreen=major >> "$work/routes.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/routes.txt" > "$work/out.txt"
+grep -qF '::warning::trasy vrstvy, které téma nekreslí: fmrelhikingblue=yes, fmrelskiblue; ' "$work/out.txt" \
+  || { cat "$work/out.txt"; fail "wrong warning about routes that the theme does not draw"; }
+grep -vE 'fmrelhiking.*=yes|fmrelskiblue' "$work/routes.txt" > "$work/drawn.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/drawn.txt" > "$work/out.txt"
+! grep -q 'trasy vrstvy' "$work/out.txt" || { cat "$work/out.txt"; fail "a warning although the theme draws every route"; }
+echo "ok: routes that the theme does not draw are a warning"
 # A tag of the mapping that the theme draws but no header has (the release lacks it) stays an error, next to the warnings.
 grep -v 'contour_ext=elevation_medium' "$T/tags.txt" > "$work/tags.txt"
 expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/tags.txt"
 expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' check geokuk "$work/dead.zip" --tags "$work/tags.txt"
-grep -q 'pravidlo tématu.*fmrelbicyclebrown' "$work/out.txt" || fail "no warning for fmrelbicyclebrown next to the error"
-if grep -q 'tag missing in the layers: fmrelbicyclebrown' "$work/out.txt"; then fail "a rule that draws nothing is reported as an error"; fi
+grep -q 'pravidlo tématu.*fmrelhorsebrown' "$work/out.txt" || fail "no warning for fmrelhorsebrown next to the error"
+if grep -q 'tag missing in the layers: fmrelhorsebrown' "$work/out.txt"; then fail "a rule that draws nothing is reported as an error"; fi
 # A symbol that is not in the ZIP, and a ZIP without a render theme.
 cp -r "$T/paws" "$work/bad2"
 rm "$work/bad2/icons/guidepost.svg"
@@ -178,6 +191,16 @@ assert new['layers'] == old['layers'] and new['sources'] == old['sources'] and n
 assert [(t['id'], t['files'][0]['url']) for t in new['themes']] == [('theme/geokuk', 'layers-2026-11/GeoKuk-tema.zip')], new['themes']
 print('ok: themes added to the draft, its layers unchanged')
 PY
+# other-drafts.sh names the other drafts layers-* only: not the draft of TAG, a published release or a draft of another name.
+other_drafts() {
+  PATH="$T/stub:$PATH" STATE="$work/stub" GH_TOKEN=x GITHUB_REPOSITORY=o/r TAG=layers-2026-11 bash "$R/scripts/other-drafts.sh"
+}
+OTHER_RELEASES='[{"tag_name": "layers-2026-12", "draft": true}, {"tag_name": "layers-2026-10", "draft": false}, {"tag_name": "v1", "draft": true}]' \
+  other_drafts > "$work/out.txt"
+[ "$(cat "$work/out.txt")" = '::warning::Another draft release exists: layers-2026-12 (this run writes layers-2026-11)' ] \
+  || { cat "$work/out.txt"; fail "wrong warning about other drafts"; }
+[ -z "$(other_drafts)" ] || fail "a warning without another draft"
+echo "ok: other drafts"
 # A layer of the previous release that is missing in the new layers.json fails, unless mapping/removed-layers.txt lists it.
 python3 "$R/scripts/finalize-check.py" compare "$T/layers.json" "$T/layers.json"
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"]=[x for x in c["layers"] if x["id"] != "tourist/europe/monaco"]; json.dump(c, open(sys.argv[2], "w"))' \
@@ -190,9 +213,14 @@ REMOVED_LAYERS="$work/removed.txt" python3 "$R/scripts/finalize-check.py" compar
 printf '[{"id": 1, "tag_name": "layers-2026-11", "draft": false}, {"id": 2, "tag_name": "layers-2026-10f", "draft": false}, {"id": 3, "tag_name": "layers-2026-11-split", "draft": true}, {"id": 4, "tag_name": "layers-2026-12", "draft": true}, {"id": 5, "tag_name": "v1", "draft": false}]\n' > "$work/releases.json"
 [ "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-12)" = "1 layers-2026-11" ] || fail "wrong previous release"
 [ -z "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-10)" ] || fail "a previous release before the first one"
-# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted.
+# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted. With --check it only warns.
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"][0]["files"][0]["size"]=int(1.7*1024**3); c["layers"][1]["files"][0]["size"]=2*1024**3; json.dump(c, open(sys.argv[2], "w"))' \
   "$T/layers.json" "$work/large.json"
+cp "$work/large.json" "$work/large-check.json"
+python3 "$R/scripts/omit-large.py" --check "$work/large-check.json" > "$work/out.txt"
+cmp -s "$work/large.json" "$work/large-check.json" || fail "omit-large.py --check changed the catalogue"
+grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" && grep -q '::warning::.*2.00 GiB, over the 2 GiB limit' "$work/out.txt" \
+  && [ "$(wc -l < "$work/out.txt")" = 2 ] || { cat "$work/out.txt"; fail "wrong warnings of omit-large.py --check"; }
 python3 "$R/scripts/omit-large.py" "$work/large.json" > "$work/out.txt"
 grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" || { cat "$work/out.txt"; fail "no warning at 1.7 GiB"; }
 grep -q '::warning::omitted: .*2.00 GiB' "$work/out.txt" || { cat "$work/out.txt"; fail "a 2 GiB layer is not omitted"; }
@@ -224,6 +252,21 @@ python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"].appe
 expect_fail '1 layer(s) of the previous release are missing (omitted at 2 GiB, a failed build, or removed: then list them in mapping/removed-layers.txt): tourist/europe/andorra' \
   finalize "$work/fin/previous-more.json"
 echo "ok: finalize.sh compares the draft with the previous release"
+# theme-release-check.sh (themes.yml, mode=check) on the same stubs: the latest release by default, a tag that the theme draws and no
+# header has is an error, a draft is refused, and nothing is written to the release.
+release_check() { # $1 = tags of the headers, $2 = TAG
+  rm -rf "$work/fin/state"
+  python3 "$T/finalize-state.py" "$work/fin/state" "$work/fin/draft.json" "$work/fin/themes" "$T/layers.json" "$1"
+  PATH="$T/stub-finalize:$PATH" STATE="$work/fin/state" GH_TOKEN=x GITHUB_REPOSITORY=o/r TAG="$2" DIR="$work/fin/themes" \
+    bash "$R/scripts/theme-release-check.sh"
+}
+release_check "$T/tags.txt" '' > "$work/out.txt" 2>&1 || { cat "$work/out.txt"; fail "theme-release-check.sh failed on a complete release"; }
+grep -q 'Layers release layers-2026-11$' "$work/out.txt" && grep -q 'GeoKuk-tema-PAWS.zip: OK' "$work/out.txt" \
+  || { cat "$work/out.txt"; fail "theme-release-check.sh did not check the latest release"; }
+[ ! -e "$work/fin/state/patched" ] || fail "theme-release-check.sh changed a release"
+expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' release_check "$work/tags.txt" layers-2026-11
+expect_fail 'Release layers-2026-12 is not published' release_check "$T/tags.txt" layers-2026-12
+echo "ok: themes against a published release"
 # theme-fetch.sh stops before any download when the GeoKuk release lacks a theme or its .sha256, with a hint for the input geokuk
 # (GeoKuk 6.4.3, the latest release in November 2026, has neither ZIP).
 printf '{"tag_name": "v6.4.3", "published_at": "2026-10-01T00:00:00Z", "html_url": "https://example.invalid/v6.4.3", "assets": [{"name": "GeoKuk-tema.zip"}, {"name": "GeoKuk-tema.zip.sha256"}]}\n' > "$work/release.json"
