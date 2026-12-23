@@ -43,6 +43,19 @@ if grep 'pravidlo tématu' "$work/out.txt" | grep -vqE ': (fmrel|contour_ext)'; 
   fail "a theme rule outside fmrel*/contour_ext is reported as a rule that the layers never write"
 fi
 echo "ok: rules that the layers never draw are warnings"
+# The other way round, route tags in the headers that no rule draws are one warning: the key when none of its values is drawn, else
+# key=value; fmrelhikinglocal* and fmrelhikingunknown* only repeat fmrelhiking*. A theme that draws them all gets no warning.
+printf 'way %s\n' fmrelhikingred=major fmrelhikingblue=yes fmrelhikinglocalblue=yes fmrelhikingunknownblue=yes fmrelskiblue=none fmrelskiblue=major \
+  contour_ext=elevation_major contour_ext=elevation_medium contour_ext=elevation_minor > "$work/routes.txt"
+grep -E '^(poi|way) (information|tower:type)=' "$T/tags.txt" >> "$work/routes.txt"
+printf 'way %s\n' fmrelhikingred=local fmrelhikingred=learning fmrelhikingblue=major fmrelhikinggreen=major >> "$work/routes.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/routes.txt" > "$work/out.txt"
+grep -qF '::warning::trasy vrstvy, které téma nekreslí: fmrelhikingblue=yes, fmrelskiblue; ' "$work/out.txt" \
+  || { cat "$work/out.txt"; fail "wrong warning about routes that the theme does not draw"; }
+grep -vE 'fmrelhiking.*=yes|fmrelskiblue' "$work/routes.txt" > "$work/drawn.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/drawn.txt" > "$work/out.txt"
+! grep -q 'trasy vrstvy' "$work/out.txt" || { cat "$work/out.txt"; fail "a warning although the theme draws every route"; }
+echo "ok: routes that the theme does not draw are a warning"
 # A tag of the mapping that the theme draws but no header has (the release lacks it) stays an error, next to the warnings.
 grep -v 'contour_ext=elevation_medium' "$T/tags.txt" > "$work/tags.txt"
 expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/tags.txt"
