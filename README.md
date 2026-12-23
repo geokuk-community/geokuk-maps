@@ -143,7 +143,7 @@ Data kept in the repository:
 | `mapping/dem-manifest.json` | Release of the dem and contours of each region and the fingerprint of their sources; Layers keeps them when the fingerprint is unchanged (`dem_reuse=changed`) | DEM manifest | After each finalized release |
 
 Pull requests that change the scripts, the workflows or `mapping/` run the tests in `tests/unit` (`tests.yml`) against a fake GitHub;
-they download, build and publish nothing. Run them locally with `python3 -m unittest discover -s tests/unit` (needs `jq` and `unzip`).
+they download, build and publish nothing. Run them locally with `python3 -m unittest discover -s tests/unit` (needs `jq`, `unzip` and `osmium`).
 
 ## Sources and licences
 

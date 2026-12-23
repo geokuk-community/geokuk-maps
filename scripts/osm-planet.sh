@@ -23,6 +23,8 @@ rm -f "$fifo"
 mkfifo "$fifo"
 md5sum < "$fifo" | awk '{print $1}' > "$dir/planet.md5" &
 md5_pid=$!
+# When the reading fails before it opens the pipe, md5sum would wait for it for ever.
+trap '[ ! -p "$fifo" ] || : <> "$fifo"' EXIT
 # The AWS CLI fetches parts in parallel and retries them; curl is the fallback without it.
 if command -v aws > /dev/null; then
   read_planet() { aws s3 cp --no-sign-request --region eu-central-1 --only-show-errors "s3://osm-planet-eu-central-1/$key" -; }

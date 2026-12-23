@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "mapping/**"
       - "licenses/**"
+      - "tests/osm/**"
       - "tests/themes/**"
       - "tests/unit/**"
   workflow_dispatch:
@@ -29,5 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install osmium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
       - name: Run the tests
         run: python3 -m unittest discover -s tests/unit -v
