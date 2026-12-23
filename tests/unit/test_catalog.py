@@ -216,6 +216,20 @@ class FinalizeCheckTest(ScriptTest):
         self.fails('unexpected file url', 'finalize-check.py', *args)
 
 
+    def test_parts_from_an_older_release(self):
+        def layer(*tags):
+            return {'id': 'dem/europe/norway', 'files': [{'url': '%s/n.%d.zip' % (t, i)} for i, t in enumerate(tags, 1)]}
+        args = ('finalize-check.py', 'parts', 'layers.json', 'layers-2026-12')
+        write_json(self.path('layers.json'), {'layers': [layer('layers-2026-12', 'layers-2026-11')]})
+        self.assertIn('dem/europe/norway: parts not built for layers-2026-12: layers-2026-11/n.2.zip', self.fails('was not published', *args))
+        self.assertIn('::warning::dem/europe/norway', self.ok(*args, 'warn'))
+        write_bytes(self.path('partial.txt'), b'# test\ndem/europe/norway\n')
+        self.assertEqual('', self.ok(*args, env={'PARTIAL_LAYERS': self.path('partial.txt')}))
+        for complete in (('layers-2026-12', 'layers-2026-12'), ('layers-2026-10', 'layers-2026-11')):  # built now; kept from the last release as it was
+            write_json(self.path('layers.json'), {'layers': [layer(*complete)]})
+            self.assertEqual('', self.ok(*args))
+
+
 class MapTagsTest(ScriptTest):
     def test_tags_of_the_header(self):
         tags = ['poi natural=peak', 'poi name=Říp', 'way contour_ext=elevation_medium']

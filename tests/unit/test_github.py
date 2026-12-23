@@ -1,6 +1,6 @@
 """The scripts that read and write GitHub, against the fake gh and curl of tests/unit/fake: the runs whose artifacts are accepted, the download
 of the artifacts, the upload to a draft, the download of the themes and the publication."""
-import hashlib, io, os, sys, unittest, zipfile
+import hashlib, io, json, os, sys, unittest, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from support import GEOKUK, LAYERS, FakeGitHub, ScriptTest, read_bytes, read_json, write_bytes, write_json
 
@@ -235,6 +235,27 @@ class FinalizeTest(GitHubTest):
         self.assertEqual(0, code, out + err)
         release = self.github.get('layers-2026-12')
         self.assertEqual((False, True), (release['draft'], release['make_latest']))
+
+    def test_a_failed_part_stops_only_the_publication(self):
+        # The draft has the first part of the dem, the second one is still in the previous release.
+        catalog = json.loads(self.github.asset('layers-2026-12', 'layers.json'))
+        release = self.github.get('layers-2026-12')
+        dem = next(x for x in catalog['layers'] if x['id'] == 'dem/europe/monaco')
+        data = b'part 1'
+        dem['files'].append(dict(dem['files'][0], name='europe_monaco.dem.1.zip', path='europe/monaco.dem.1.zip', url='layers-2026-12/europe_monaco.dem.1.zip',
+                                 size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        release['assets'].append({'id': self.github.blob(data), 'name': 'europe_monaco.dem.1.zip', 'state': 'uploaded', 'size': len(data),
+                                  'digest': 'sha256:' + hashlib.sha256(data).hexdigest()})
+        text = json.dumps(catalog).encode()
+        next(a for a in release['assets'] if a['name'] == 'layers.json')['id'] = self.github.blob(text)
+        self.github.save()
+        code, out, err = self.finalize(DRY_RUN='1')
+        self.assertEqual(0, code, out + err)
+        self.assertIn('::warning::dem/europe/monaco: parts not built for layers-2026-12', out)
+        code, out, err = self.finalize(DRY_RUN='0')
+        self.assertNotEqual(0, code)
+        self.assertIn('1 layer(s) with parts from an older release', err)
+        self.assertFalse('PATCH' in self.github.calls())
 
     def test_a_failed_check_publishes_nothing(self):
         def missing(tag, name):

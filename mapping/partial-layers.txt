@@ -1,0 +1,3 @@
+# Layer ids (as in layers.json, e.g. dem/europe/norway) of which only some parts are built for the release on purpose, the others staying
+# in an older release: publishing (scripts/finalize-check.py parts) does not take them for a failed build. One id per line; remove it after
+# the release.

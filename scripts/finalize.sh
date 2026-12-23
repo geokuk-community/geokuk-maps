@@ -27,6 +27,8 @@ if [ -n "${pid:-}" ]; then
   echo "Previous release $ptag"
   python3 "$R/scripts/finalize-check.py" compare "$work/layers.json" "$work/previous-layers.json"
 fi
+# A part of a layer that failed to build stays in the older release: only a warning for a draft, an error before publishing.
+python3 "$R/scripts/finalize-check.py" parts "$work/layers.json" "$TAG" "$([ "${DRY_RUN:-}" != 1 ] || echo warn)"
 # Dem and contours kept from older releases (mapping/dem-manifest.json): those releases must still hold the files.
 mkdir -p "$work/other"
 cp "$work/releases.json" "$work/other/releases.json"
