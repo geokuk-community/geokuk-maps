@@ -2,7 +2,7 @@
 finalize-check.py and dem-source.py. The themes and the rules of GeoKuk for the catalogue are tested in tests/themes/run.sh."""
 import copy, hashlib, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from support import ROOT, THEMES, ScriptTest, map_file, read_bytes, read_json, write_bytes, write_json
+from support import THEMES, ScriptTest, map_file, read_bytes, read_json, write_bytes, write_json
 
 
 class BuildCatalogTest(ScriptTest):

@@ -287,7 +287,7 @@ class FinalizeTest(GitHubTest):
                 self.assertNotEqual(0, code, 'finalize.sh passed')
                 self.assertIn(text, out + err)
                 self.assertTrue(self.github.get('layers-2026-12')['draft'])
-        self.assertFalse('PATCH' in self.github.calls(), 'finalize.sh changed a release')
+        self.assertNotIn('PATCH', self.github.calls(), 'finalize.sh changed a release')
 
 
 if __name__ == '__main__':

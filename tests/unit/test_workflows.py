@@ -122,7 +122,7 @@ class ThemesWorkflowTest(ScriptTest):
         self.assertEqual(0, code, output)
         self.assertIn('Dry run: all checks passed, the release was not published', output)
         self.assertTrue(self.github.get('layers-2026-12')['draft'])
-        self.assertFalse('PATCH' in self.github.calls())
+        self.assertNotIn('PATCH', self.github.calls())
         after = self.catalog()
         self.assertEqual(before['layers'], after['layers'])
         self.assertEqual(['layers-2026-12/GeoKuk-tema.zip'], [t['files'][0]['url'] for t in after['themes']])
