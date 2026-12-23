@@ -105,6 +105,14 @@ class FinalizeCheckTest(ScriptTest):
         self.assertEqual((0, '2 layers-2026-12b\n'), (code, out))
         self.assertIn('::warning::Another draft release exists: layers-2026-12 ', err)
 
+    def test_a_much_smaller_layer_is_reported(self):
+        def catalog(**layers):
+            return {'layers': [{'id': i, 'files': [{'size': s} for s in sizes]} for i, sizes in layers.items()]}
+        write_json(self.path('old.json'), catalog(limit=[1000], less=[1000], parts=[600, 400], split=[1000], more=[1000]))
+        write_json(self.path('new.json'), catalog(limit=[900], less=[899], parts=[600, 200], split=[500, 500], more=[5000], added=[1]))
+        warnings = [line for line in self.ok('finalize-check.py', 'compare', 'new.json', 'old.json').split('\n') if line.startswith('::warning::')]
+        self.assertEqual(['less is 10.1 % smaller', 'parts is 20.0 % smaller'], [w[len('::warning::'):].split(' than')[0] for w in warnings])
+
     def test_release_never_goes_back(self):
         path = self.releases(('layers-2026-12', True), ('layers-2026-12b', False))
         self.fails('Published release layers-2026-12b is not older', 'finalize-check.py', 'release', path)
