@@ -43,6 +43,19 @@ if grep 'pravidlo tématu' "$work/out.txt" | grep -vqE ': (fmrel|contour_ext)'; 
   fail "a theme rule outside fmrel*/contour_ext is reported as a rule that the layers never write"
 fi
 echo "ok: rules that the layers never draw are warnings"
+# The other way round, route tags in the headers that no rule draws are one warning: the key when none of its values is drawn, else
+# key=value; fmrelhikinglocal* and fmrelhikingunknown* only repeat fmrelhiking*. A theme that draws them all gets no warning.
+printf 'way %s\n' fmrelhikingred=major fmrelhikingblue=yes fmrelhikinglocalblue=yes fmrelhikingunknownblue=yes fmrelskiblue=none fmrelskiblue=major \
+  contour_ext=elevation_major contour_ext=elevation_medium contour_ext=elevation_minor > "$work/routes.txt"
+grep -E '^(poi|way) (information|tower:type)=' "$T/tags.txt" >> "$work/routes.txt"
+printf 'way %s\n' fmrelhikingred=local fmrelhikingred=learning fmrelhikingblue=major fmrelhikinggreen=major >> "$work/routes.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/routes.txt" > "$work/out.txt"
+grep -qF '::warning::trasy vrstvy, které téma nekreslí: fmrelhikingblue=yes, fmrelskiblue; ' "$work/out.txt" \
+  || { cat "$work/out.txt"; fail "wrong warning about routes that the theme does not draw"; }
+grep -vE 'fmrelhiking.*=yes|fmrelskiblue' "$work/routes.txt" > "$work/drawn.txt"
+check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/drawn.txt" > "$work/out.txt"
+! grep -q 'trasy vrstvy' "$work/out.txt" || { cat "$work/out.txt"; fail "a warning although the theme draws every route"; }
+echo "ok: routes that the theme does not draw are a warning"
 # A tag of the mapping that the theme draws but no header has (the release lacks it) stays an error, next to the warnings.
 grep -v 'contour_ext=elevation_medium' "$T/tags.txt" > "$work/tags.txt"
 expect_fail 'contour_ext=elevation_medium (way): in the tag mapping, but in no header' check geokuk "$work/themes/GeoKuk-tema.zip" --tags "$work/tags.txt"
@@ -178,6 +191,16 @@ assert new['layers'] == old['layers'] and new['sources'] == old['sources'] and n
 assert [(t['id'], t['files'][0]['url']) for t in new['themes']] == [('theme/geokuk', 'layers-2026-11/GeoKuk-tema.zip')], new['themes']
 print('ok: themes added to the draft, its layers unchanged')
 PY
+# other-drafts.sh names the other drafts layers-* only: not the draft of TAG, a published release or a draft of another name.
+other_drafts() {
+  PATH="$T/stub:$PATH" STATE="$work/stub" GH_TOKEN=x GITHUB_REPOSITORY=o/r TAG=layers-2026-11 bash "$R/scripts/other-drafts.sh"
+}
+OTHER_RELEASES='[{"tag_name": "layers-2026-12", "draft": true}, {"tag_name": "layers-2026-10", "draft": false}, {"tag_name": "v1", "draft": true}]' \
+  other_drafts > "$work/out.txt"
+[ "$(cat "$work/out.txt")" = '::warning::Another draft release exists: layers-2026-12 (this run writes layers-2026-11)' ] \
+  || { cat "$work/out.txt"; fail "wrong warning about other drafts"; }
+[ -z "$(other_drafts)" ] || fail "a warning without another draft"
+echo "ok: other drafts"
 # A layer of the previous release that is missing in the new layers.json fails, unless mapping/removed-layers.txt lists it.
 python3 "$R/scripts/finalize-check.py" compare "$T/layers.json" "$T/layers.json"
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"]=[x for x in c["layers"] if x["id"] != "tourist/europe/monaco"]; json.dump(c, open(sys.argv[2], "w"))' \
@@ -190,9 +213,14 @@ REMOVED_LAYERS="$work/removed.txt" python3 "$R/scripts/finalize-check.py" compar
 printf '[{"id": 1, "tag_name": "layers-2026-11", "draft": false}, {"id": 2, "tag_name": "layers-2026-10f", "draft": false}, {"id": 3, "tag_name": "layers-2026-11-split", "draft": true}, {"id": 4, "tag_name": "layers-2026-12", "draft": true}, {"id": 5, "tag_name": "v1", "draft": false}]\n' > "$work/releases.json"
 [ "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-12)" = "1 layers-2026-11" ] || fail "wrong previous release"
 [ -z "$(python3 "$R/scripts/finalize-check.py" previous "$work/releases.json" layers-2026-10)" ] || fail "a previous release before the first one"
-# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted.
+# omit-large.py warns about a file of at least 1.6 GiB and keeps its layer; at 2 GiB the layer is omitted. With --check it only warns.
 python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); c["layers"][0]["files"][0]["size"]=int(1.7*1024**3); c["layers"][1]["files"][0]["size"]=2*1024**3; json.dump(c, open(sys.argv[2], "w"))' \
   "$T/layers.json" "$work/large.json"
+cp "$work/large.json" "$work/large-check.json"
+python3 "$R/scripts/omit-large.py" --check "$work/large-check.json" > "$work/out.txt"
+cmp -s "$work/large.json" "$work/large-check.json" || fail "omit-large.py --check changed the catalogue"
+grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" && grep -q '::warning::.*2.00 GiB, over the 2 GiB limit' "$work/out.txt" \
+  && [ "$(wc -l < "$work/out.txt")" = 2 ] || { cat "$work/out.txt"; fail "wrong warnings of omit-large.py --check"; }
 python3 "$R/scripts/omit-large.py" "$work/large.json" > "$work/out.txt"
 grep -q '::warning::.*1.70 GiB, close to the 2 GiB limit' "$work/out.txt" || { cat "$work/out.txt"; fail "no warning at 1.7 GiB"; }
 grep -q '::warning::omitted: .*2.00 GiB' "$work/out.txt" || { cat "$work/out.txt"; fail "a 2 GiB layer is not omitted"; }

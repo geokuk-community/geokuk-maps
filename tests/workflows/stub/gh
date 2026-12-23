@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stub of gh for tests/workflows/monthly-draft.sh: the list of releases is $RELEASES (with --jq applied), a POST is written to $POSTED.
+if [[ " $* " == *" -X POST "* ]]; then printf '%s\n' "$@" > "$POSTED"; exit 0; fi
+[[ "$2" == repos/o/r/releases\?* ]] || { echo "stub gh: unexpected $*" >&2; exit 1; }
+while [ $# -gt 0 ]; do [ "$1" = --jq ] && filter=$2; shift; done
+jq -r "$filter" <<< "$RELEASES"

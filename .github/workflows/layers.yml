@@ -55,6 +55,7 @@ on:
       - "tests/themes/**"
       - "tests/workflows/**"
       - ".github/workflows/themes.yml"
+      - ".github/workflows/monthly-draft.yml"
 
 permissions:
   contents: read
@@ -93,6 +94,9 @@ jobs:
           echo "parts: types=all $parts, types=tourist $tourist, types=dem $dem"
           [ "$parts" -gt 0 ] && [ "$tourist" -eq 0 ] && [ "$dem" -eq "$parts" ] \
             && [ "$(python3 scripts/region-list.py --types tourist europe/norway:1/4)" = europe/norway:1/4 ]
+      - name: Check the start of the monthly draft
+        if: ${{ github.event_name == 'pull_request' }}
+        run: tests/workflows/monthly-draft.sh
       - id: list
         env:
           # A pull request builds Monaco, whose OSM sample is kept in tests/osm (and whose dem and contours are kept, dem-manifest.json).
@@ -164,6 +168,22 @@ jobs:
           path: ${{ runner.temp }}/themes
           if-no-files-found: error
           retention-days: 14
+
+  # The warning about other draft releases at the start of the run. A job of its own, because drafts are visible only with
+  # contents: write; no other job waits for it.
+  drafts:
+    if: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["draft", "release"]'), inputs.publish) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Warn about other draft releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: scripts/other-drafts.sh
 
   planet:
     needs: plan

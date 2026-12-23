@@ -1,0 +1,33 @@
+name: Tests
+
+# Tests of the scripts, the workflows and the data in mapping/ with a fake GitHub (tests/unit): nothing is downloaded, built or published.
+# The themes and the rules of GeoKuk for layers.json are tested in the job plan of Layers (tests/themes/run.sh).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/**"
+      - "mapping/**"
+      - "licenses/**"
+      - "tests/themes/**"
+      - "tests/unit/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests/unit -v

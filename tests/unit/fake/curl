@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Fake curl for the tests in tests/unit: the upload of a release asset (-T file ...?name=NAME) and the download of an asset by id (-o file),
+over the same state as the fake gh. No other address is reachable."""
+import hashlib, json, os, re, sys
+
+ROOT = os.environ['FAKE_GITHUB']
+STATE = os.path.join(ROOT, 'github.json')
+WITH_VALUE = ('-H', '-X', '-T', '-o', '-r', '--retry', '--max-filesize')
+opts, url, i, args = {}, None, 0, sys.argv[1:]
+while i < len(args):
+    if args[i] in WITH_VALUE:
+        opts[args[i]] = args[i + 1]
+        i += 2
+    else:
+        if not args[i].startswith('-'):
+            url = args[i]
+        i += 1
+with open(STATE, encoding='utf-8') as f:
+    state = json.load(f)
+upload = re.fullmatch(r'https://uploads\.github\.com/repos/([^/]+/[^/]+)/releases/(\d+)/assets\?name=(.+)', url or '')
+download = re.fullmatch(r'https://api\.github\.com/repos/[^/]+/[^/]+/releases/assets/(\d+)', url or '')
+if upload and '-T' in opts:
+    repo, release, name = upload.groups()
+    with open(opts['-T'], 'rb') as f:
+        data = f.read()
+    if name in state.get('broken_uploads', []):  # the connection breaks half way
+        data = data[:len(data) // 2]
+    ident = state['next_id']
+    state['next_id'] += 1
+    with open(os.path.join(ROOT, 'blobs', str(ident)), 'wb') as f:
+        f.write(data)
+    target = next(r for r in state['repos'][repo]['releases'] if str(r['id']) == release)
+    target['assets'].append({'id': ident, 'name': name, 'state': 'uploaded', 'size': len(data),
+                             'digest': 'sha256:' + hashlib.sha256(data).hexdigest()})
+    with open(STATE, 'w', encoding='utf-8') as f:
+        json.dump(state, f)
+elif download and '-o' in opts:
+    with open(os.path.join(ROOT, 'blobs', download.group(1)), 'rb') as f:
+        data = f.read()
+    with open(opts['-o'], 'wb') as f:
+        f.write(data[:int(opts['-r'].split('-')[1]) + 1] if '-r' in opts else data)
+else:
+    sys.exit('curl: unexpected ' + ' '.join(args))
