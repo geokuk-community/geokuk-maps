@@ -4,6 +4,7 @@
   asset-id assets.json name        prints the id of the uploaded asset with that name
   verify layers.json assets.json tag   fails when size or sha256 of a file (layers and themes) differ from the uploaded assets or the
                                    catalogue does not keep the rules of the GeoKuk catalogue reader (see compat); warns about unreferenced assets
+                                   and tourist layers from an older release
   compat layers.json               only the catalogue rules: what GeoKuk 6.5.0 (KatalogVrstev) needs and the theme theme/geokuk
   map-assets layers.json tag dir   prints "<release> <asset id> <name>" of every tourist and contours .map in layers.json, with
                                    dir/<tag>.assets.json for this release and dir/<release>.assets.json for older ones
@@ -198,6 +199,12 @@ def main():
                         problems.append('%s: asset %s has %s, catalog says sha256:%s' % (layer['id'], name, digest, expected))
         for name in sorted(set(assets) - referenced):
             print('::warning::asset %s is not referenced by layers.json' % name)
+        # Every generation builds all tourist layers; a region whose build failed keeps the layer of the previous release.
+        tourist = [x for x in catalog.get('layers', []) if x['type'] == 'tourist']
+        older = sorted(x['id'] for x in tourist if any(f['url'].split('/')[0] != tag for f in x['files']))
+        if older:
+            print('::warning::%d of %d tourist layers are from an older release (a failed build, or regions left out on purpose): %s'
+                  % (len(older), len(tourist), ', '.join(older)))
         by_type = {}
         for layer in catalog.get('layers', []):
             by_type[layer['type']] = by_type.get(layer['type'], 0) + 1

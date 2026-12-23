@@ -160,6 +160,19 @@ class FinalizeCheckTest(ScriptTest):
         self.write_state(catalog, assets)
         self.assertNotIn(name, self.fails('LICENSES.txt missing', 'finalize-check.py', *args))
 
+    def test_tourist_layers_from_an_older_release_are_reported(self):
+        catalog, assets = self.catalog()
+        args = ('verify', 'layers.json', 'layers-2026-12.assets.json', 'layers-2026-12')
+        self.write_state(catalog, assets)  # dem and contours from the older release are common
+        self.assertNotIn('tourist layers are from', self.fails('LICENSES.txt missing', 'finalize-check.py', *args))
+        malta = copy.deepcopy(next(x for x in catalog['layers'] if x['type'] == 'tourist'))
+        malta['id'] = 'tourist/europe/malta'
+        malta['files'][0]['url'] = 'layers-2026-11/europe_malta.tourist.map'
+        catalog['layers'].append(malta)
+        self.write_state(catalog, assets)
+        self.assertIn('::warning::1 of 2 tourist layers are from an older release (a failed build, or regions left out on purpose): tourist/europe/malta\n',
+                      self.fails('LICENSES.txt missing', 'finalize-check.py', *args))
+
     def test_layers_json_points_to_releases_of_layers_only(self):
         catalog, assets = self.catalog()
         catalog['layers'][1]['files'][0]['url'] = 'v1/europe_monaco.dem.zip'
